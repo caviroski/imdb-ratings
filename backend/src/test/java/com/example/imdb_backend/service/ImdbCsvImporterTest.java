@@ -177,4 +177,95 @@ class ImdbCsvImporterTest {
         assertEquals("Updated Original", existingRating.getOriginalTitle());
         verify(imdbRatingRepository).save(existingRating);
     }
+
+    @Test
+    void importsZeroRecordsWhenCsvHasOnlyTheHeader() {
+        String csv = """
+                Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime,Year,Genres,Num Votes,Release Date,Directors
+                """;
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "header-only.csv",
+                "text/csv",
+                csv.getBytes(StandardCharsets.UTF_8));
+
+        String result = importer.importCsv(file);
+
+        assertEquals("Successfully imported 0 records from header-only.csv", result);
+        verifyNoInteractions(imdbRatingRepository);
+    }
+
+    @Test
+    void treatsEmptyOrNullImdbRatingAsZero() {
+        String csv = """
+                Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime,Year,Genres,Num Votes,Release Date,Directors
+                tt1111111,7,2025-06-01,Empty Rating,Empty Rating,https://example.com,title,,100,2020,Drama,10,2020-01-01,Director
+                tt2222222,7,2025-06-01,Null Rating,Null Rating,https://example.com,title,null,100,2020,Drama,20,2020-01-01,Director
+                """;
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "06.2025.csv",
+                "text/csv",
+                csv.getBytes(StandardCharsets.UTF_8));
+        when(imdbRatingRepository.findByImdbConst("tt1111111")).thenReturn(null);
+        when(imdbRatingRepository.findByImdbConst("tt2222222")).thenReturn(null);
+
+        String result = importer.importCsv(file);
+
+        ArgumentCaptor<ImdbRating> ratingCaptor = ArgumentCaptor.forClass(ImdbRating.class);
+        verify(imdbRatingRepository, org.mockito.Mockito.times(2)).save(ratingCaptor.capture());
+        assertEquals(
+                Double.valueOf(0.0),
+                ratingCaptor.getAllValues().get(0).getImdbRatings().get("06.2025"));
+        assertEquals(
+                Double.valueOf(0.0),
+                ratingCaptor.getAllValues().get(1).getImdbRatings().get("06.2025"));
+        assertEquals("Successfully imported 2 records from 06.2025.csv", result);
+    }
+
+    @Test
+    void handlesDuplicateRowsInOneCsvBySavingLatestValues() {
+        String csv = """
+                Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime,Year,Genres,Num Votes,Release Date,Directors
+                tt3333333,6,2025-07-01,First Title,First Original,https://example.com,movie,7.0,90,2019,Drama,100,2019-01-01,Director
+                tt3333333,8,2025-07-02,Second Title,Second Original,https://example.com,movie,8.5,95,2020,Drama,150,2020-01-01,Director
+                """;
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "02.07.2025.csv",
+                "text/csv",
+                csv.getBytes(StandardCharsets.UTF_8));
+        ImdbRating existingRating = new ImdbRating();
+        existingRating.setImdbConst("tt3333333");
+        when(imdbRatingRepository.findByImdbConst("tt3333333")).thenReturn(existingRating);
+
+        String result = importer.importCsv(file);
+
+        ArgumentCaptor<ImdbRating> ratingCaptor = ArgumentCaptor.forClass(ImdbRating.class);
+        verify(imdbRatingRepository, org.mockito.Mockito.times(2)).save(ratingCaptor.capture());
+        assertEquals("Second Title", existingRating.getTitle());
+        assertEquals("Second Original", existingRating.getOriginalTitle());
+        assertEquals(Integer.valueOf(150), existingRating.getNumVotes().get("02.07.2025"));
+        assertEquals(Double.valueOf(8.5), existingRating.getImdbRatings().get("02.07.2025"));
+        assertEquals("Successfully imported 2 records from 02.07.2025.csv", result);
+    }
+
+    @Test
+    void returnsErrorMessageForMalformedDate() {
+        String csv = """
+                Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime,Year,Genres,Num Votes,Release Date,Directors
+                tt4444444,8,not-a-date,Broken Title,Broken Original,https://example.com,movie,7.5,90,2020,Drama,100,2020-01-01,Director
+                """;
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "03.07.2025.csv",
+                "text/csv",
+                csv.getBytes(StandardCharsets.UTF_8));
+        when(imdbRatingRepository.findByImdbConst("tt4444444")).thenReturn(null);
+
+        String result = importer.importCsv(file);
+
+        assertTrue(result.startsWith("Error importing CSV: "));
+        verify(imdbRatingRepository, org.mockito.Mockito.never()).save(org.mockito.ArgumentMatchers.any(ImdbRating.class));
+    }
 }
