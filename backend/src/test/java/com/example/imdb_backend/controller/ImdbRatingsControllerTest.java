@@ -215,4 +215,27 @@ class ImdbRatingsControllerTest {
         assertEquals("France", france.get("country"));
         assertEquals(7, france.get("count"));
     }
+
+    @Test
+    void getCountryCountsReturnsEmptyListWhenNoData() {
+        when(imdbRatingRepository.findMovieCountsByCountry())
+                .thenReturn(List.of());
+
+        ResponseEntity<?> response = controller.getCountryCounts();
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        List<?> body = (List<?>) Objects.requireNonNull(response.getBody());
+        assertTrue(body.isEmpty());
+    }
+
+    @Test
+    void getCountryCountsReturnsErrorWhenRepositoryFails() {
+        when(imdbRatingRepository.findMovieCountsByCountry())
+                .thenThrow(new RuntimeException("Database error"));
+
+        ResponseEntity<?> response = controller.getCountryCounts();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Error retrieving country counts: Database error", response.getBody());
+    }
 }

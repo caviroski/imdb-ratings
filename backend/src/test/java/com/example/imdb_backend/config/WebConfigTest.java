@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestClassOrder;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 
@@ -26,6 +27,26 @@ class WebConfigTest {
         assertEquals(List.of("http://localhost:3000"), apiConfiguration.getAllowedOrigins());
         assertEquals(List.of("GET", "POST", "PUT", "DELETE"), apiConfiguration.getAllowedMethods());
         assertEquals(Boolean.TRUE, apiConfiguration.getAllowCredentials());
+    }
+
+    @Test
+    void doesNotConfigureCorsForNonApiEndpoints() {
+        ExposedCorsRegistry registry = new ExposedCorsRegistry();
+        new WebConfig().addCorsMappings(registry);
+
+        Map<String, CorsConfiguration> configurations = registry.configurations();
+
+        assertTrue(configurations.isEmpty() || !configurations.containsKey("/non-api/**"));
+    }
+
+    @Test
+    void doesNotConfigureCorsForRootEndpoint() {
+        ExposedCorsRegistry registry = new ExposedCorsRegistry();
+        new WebConfig().addCorsMappings(registry);
+
+        Map<String, CorsConfiguration> configurations = registry.configurations();
+
+        assertTrue(configurations.isEmpty() || !configurations.containsKey("/"));
     }
 
     private static class ExposedCorsRegistry extends CorsRegistry {
