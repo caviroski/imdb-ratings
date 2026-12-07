@@ -1,0 +1,91 @@
+package com.example.imdb_backend.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.example.imdb_backend.model.ImdbRating;
+import com.example.imdb_backend.repository.ImdbRatingRepository;
+
+@ExtendWith(MockitoExtension.class)
+class CountryFillServiceTest {
+
+    @Mock
+    private ImdbRatingRepository ratingRepository;
+
+    @Mock
+    private WikidataService wikidataService;
+
+    private CountryFillService countryFillService;
+
+    @BeforeEach
+    void setUp() {
+        countryFillService = new CountryFillService(ratingRepository, wikidataService);
+    }
+
+    @Test
+    void fillsMissingCountryAndFlushesRating() {
+        ImdbRating movie = new ImdbRating();
+        movie.setTitle("Amelie");
+        movie.setYear(2001);
+        when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of(movie));
+        when(wikidataService.getCountryFromWeb("Amelie", 2001))
+                .thenReturn(Optional.of("France"));
+
+        countryFillService.fillMissingCountries();
+
+        assertEquals("France", movie.getCountryOfOrigin());
+        verify(ratingRepository).saveAndFlush(movie);
+    }
+
+    @Test
+    void doesNotSaveRatingWhenNoCountryIsFound() {
+        ImdbRating movie = new ImdbRating();
+        movie.setTitle("Unknown Film");
+        movie.setYear(2020);
+        when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of(movie));
+        when(wikidataService.getCountryFromWeb("Unknown Film", 2020))
+                .thenReturn(Optional.empty());
+
+        countryFillService.fillMissingCountries();
+
+        assertEquals(null, movie.getCountryOfOrigin());
+        verify(ratingRepository, never()).saveAndFlush(movie);
+    }
+
+    @Test
+    void doesNothingWhenThereAreNoMissingCountries() {
+        when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of());
+
+        countryFillService.fillMissingCountries();
+
+        verify(ratingRepository, never()).saveAndFlush(org.mockito.ArgumentMatchers.any(ImdbRating.class));
+        verify(wikidataService, never())
+                .getCountryFromWeb(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt());
+    }
+
+    @Test
+    void handlesWikidataExceptionWithoutSavingRating() {
+        ImdbRating movie = new ImdbRating();
+        movie.setTitle("Broken Lookup");
+        movie.setYear(2010);
+        when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of(movie));
+        when(wikidataService.getCountryFromWeb("Broken Lookup", 2010))
+                .thenThrow(new IllegalStateException("Wikidata unavailable"));
+
+        countryFillService.fillMissingCountries();
+
+        assertEquals(null, movie.getCountryOfOrigin());
+        verify(ratingRepository, never()).saveAndFlush(movie);
+    }
+}
