@@ -1,6 +1,7 @@
 package com.example.imdb_backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -59,7 +60,7 @@ class CountryFillServiceTest {
 
         countryFillService.fillMissingCountries();
 
-        assertEquals(null, movie.getCountryOfOrigin());
+        assertNull(movie.getCountryOfOrigin());
         verify(ratingRepository, never()).saveAndFlush(movie);
     }
 
@@ -85,7 +86,7 @@ class CountryFillServiceTest {
 
         countryFillService.fillMissingCountries();
 
-        assertEquals(null, movie.getCountryOfOrigin());
+        assertNull(movie.getCountryOfOrigin());
         verify(ratingRepository, never()).saveAndFlush(movie);
     }
 }

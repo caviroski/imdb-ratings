@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -117,8 +118,8 @@ class ImdbRatingsControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Cleaned file data from 1 entries for file: 10.07.2025", response.getBody());
         assertEquals(List.of("11.07.2025"), rating.getContains());
-        assertEquals(false, rating.getNumVotes().containsKey("10.07.2025"));
-        assertEquals(false, rating.getImdbRatings().containsKey("10.07.2025"));
+        assertFalse(rating.getNumVotes().containsKey("10.07.2025"));
+        assertFalse(rating.getImdbRatings().containsKey("10.07.2025"));
         verify(imdbRatingRepository).save(rating);
     }
 
@@ -171,8 +172,9 @@ class ImdbRatingsControllerTest {
                 controller.compareVotes("10.07.2025", "11.07.2025", "amelie");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(1, response.getBody().size());
-        ComparisonDTO dto = response.getBody().get(0);
+        List<ComparisonDTO> body = Objects.requireNonNull(response.getBody());
+        assertEquals(1, body.size());
+        ComparisonDTO dto = body.get(0);
         assertEquals("Amelie (2001)", dto.getName());
         assertEquals(100, dto.getFirstDate());
         assertEquals(125, dto.getSecondDate());
@@ -190,7 +192,8 @@ class ImdbRatingsControllerTest {
                 controller.compareVotes("10.07.2025", "11.07.2025", null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertTrue(response.getBody().isEmpty());
+        List<ComparisonDTO> body = Objects.requireNonNull(response.getBody());
+        assertTrue(body.isEmpty());
     }
 
     @Test
@@ -203,7 +206,7 @@ class ImdbRatingsControllerTest {
         ResponseEntity<?> response = controller.getCountryCounts();
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        List<?> body = (List<?>) response.getBody();
+        List<?> body = (List<?>) Objects.requireNonNull(response.getBody());
         assertEquals(2, body.size());
         Map<?, ?> usa = (Map<?, ?>) body.get(0);
         Map<?, ?> france = (Map<?, ?>) body.get(1);
