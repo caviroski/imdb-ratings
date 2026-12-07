@@ -1,6 +1,9 @@
 package com.example.imdb_backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -68,6 +71,110 @@ class ImdbCsvImporterTest {
 
         assertEquals("Lancôme", existingRating.getTitle());
         assertEquals("Lancôme", existingRating.getOriginalTitle());
+        verify(imdbRatingRepository).save(existingRating);
+    }
+
+    @Test
+    void rejectsFileWithoutCsvExtension() {
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "ratings.txt",
+                "text/plain",
+                "not a csv".getBytes(StandardCharsets.UTF_8));
+
+        String result = importer.importCsv(file);
+
+        assertEquals("Invalid file name.", result);
+        verifyNoInteractions(imdbRatingRepository);
+    }
+
+    @Test
+    void importsAllMappedFieldsForNewRating() {
+        String csv = """
+                Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime,Year,Genres,Num Votes,Release Date,Directors
+                tt7654321,9,2025-03-14,"Amélie, from Montmartre","Le Fabuleux Destin d'Amélie Poulain",https://www.imdb.com/title/tt7654321/,movie,8.3,122,2001,"Comedy, Romance",248000,2001-04-25,Jean-Pierre Jeunet
+                """;
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "14.03.2025.csv",
+                "text/csv",
+                csv.getBytes(StandardCharsets.UTF_8));
+        when(imdbRatingRepository.findByImdbConst("tt7654321")).thenReturn(null);
+
+        String result = importer.importCsv(file);
+
+        ArgumentCaptor<ImdbRating> ratingCaptor = ArgumentCaptor.forClass(ImdbRating.class);
+        verify(imdbRatingRepository).save(ratingCaptor.capture());
+        ImdbRating saved = ratingCaptor.getValue();
+        assertEquals("tt7654321", saved.getImdbConst());
+        assertEquals("Amélie, from Montmartre", saved.getTitle());
+        assertEquals("Le Fabuleux Destin d'Amélie Poulain", saved.getOriginalTitle());
+        assertEquals(Integer.valueOf(9), saved.getYourRating());
+        assertEquals("https://www.imdb.com/title/tt7654321/", saved.getUrl());
+        assertEquals("movie", saved.getTitleType());
+        assertEquals(Integer.valueOf(122), saved.getRuntimeMinutes());
+        assertEquals(Integer.valueOf(2001), saved.getYear());
+        assertEquals("Comedy, Romance", saved.getGenres());
+        assertEquals("2001-04-25", saved.getReleaseDate());
+        assertEquals("Jean-Pierre Jeunet", saved.getDirectors());
+        assertEquals(Integer.valueOf(248000), saved.getNumVotes().get("14.03.2025"));
+        assertEquals(Double.valueOf(8.3), saved.getImdbRatings().get("14.03.2025"));
+        assertTrue(saved.getContains().contains("14.03.2025"));
+        assertEquals("Successfully imported 1 records from 14.03.2025.csv", result);
+    }
+
+    @Test
+    void handlesInvalidNumericValuesAndSkipsIncompleteRows() {
+        String csv = """
+                Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime,Year,Genres,Num Votes,Release Date,Directors
+                incomplete,row
+                tt9876543,not-a-number,2025-04-01,Test Title,Test Original,https://example.com,title,null,unknown,unknown,Drama,unknown,2025-04-01,Test Director
+                """;
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "01.04.2025.csv",
+                "text/csv",
+                csv.getBytes(StandardCharsets.UTF_8));
+        when(imdbRatingRepository.findByImdbConst("tt9876543")).thenReturn(null);
+
+        String result = importer.importCsv(file);
+
+        ArgumentCaptor<ImdbRating> ratingCaptor = ArgumentCaptor.forClass(ImdbRating.class);
+        verify(imdbRatingRepository).save(ratingCaptor.capture());
+        ImdbRating saved = ratingCaptor.getValue();
+        assertNull(saved.getYourRating());
+        assertNull(saved.getRuntimeMinutes());
+        assertNull(saved.getYear());
+        assertNull(saved.getNumVotes().get("01.04.2025"));
+        assertEquals(Double.valueOf(0.0), saved.getImdbRatings().get("01.04.2025"));
+        assertEquals("Successfully imported 1 records from 01.04.2025.csv", result);
+    }
+
+    @Test
+    void reimportDoesNotDuplicateFileDateAndUpdatesDateSpecificValues() {
+        String csv = """
+                Const,Your Rating,Date Rated,Title,Original Title,URL,Title Type,IMDb Rating,Runtime,Year,Genres,Num Votes,Release Date,Directors
+                tt1234567,10,2025-05-10,Updated Title,Updated Original,https://example.com,movie,9.1,100,2020,Drama,321,2020-01-01,Director
+                """;
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "10.05.2025.csv",
+                "text/csv",
+                csv.getBytes(StandardCharsets.UTF_8));
+        ImdbRating existingRating = new ImdbRating();
+        existingRating.setImdbConst("tt1234567");
+        existingRating.getContains().add("10.05.2025");
+        existingRating.getNumVotes().put("10.05.2025", 100);
+        existingRating.getImdbRatings().put("10.05.2025", 8.0);
+        when(imdbRatingRepository.findByImdbConst("tt1234567")).thenReturn(existingRating);
+
+        importer.importCsv(file);
+
+        assertEquals(1, existingRating.getContains().size());
+        assertEquals(Integer.valueOf(321), existingRating.getNumVotes().get("10.05.2025"));
+        assertEquals(Double.valueOf(9.1), existingRating.getImdbRatings().get("10.05.2025"));
+        assertEquals("Updated Title", existingRating.getTitle());
+        assertEquals("Updated Original", existingRating.getOriginalTitle());
         verify(imdbRatingRepository).save(existingRating);
     }
 }

@@ -39,7 +39,7 @@ public class ImdbCsvImporter {
                 if (line.length < 14) continue;
 
                 String imdbConst = line[0];
-                int votes = parseInt(line[11]);
+                Integer votes = parseInt(line[11]);
                 
                 double rating = 0.0;
                 if (line[7] != null && !line[7].isEmpty() && !line[7].equalsIgnoreCase("null")) {
