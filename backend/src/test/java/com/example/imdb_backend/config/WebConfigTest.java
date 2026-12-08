@@ -124,6 +124,17 @@ class WebConfigTest {
         assertNoCorsHeader("/assets/icon.svg");
     }
 
+    @Test
+    void doesNotConfigureCorsForApiDocs() throws Exception {
+        assertNoCorsHeader("/api-docs");
+        assertNoCorsHeader("/api-docs/swagger-config");
+    }
+
+    @Test
+    void doesNotConfigureCorsForWebjars() throws Exception {
+        assertNoCorsHeader("/webjars/some-library/some-file.js");
+    }
+
     private void assertNoCorsHeader(String path) throws Exception {
         mockMvc.perform(get(path).header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN))
                 .andExpect(status().isOk())

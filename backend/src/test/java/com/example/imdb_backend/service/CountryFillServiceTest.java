@@ -89,4 +89,25 @@ class CountryFillServiceTest {
         assertNull(movie.getCountryOfOrigin());
         verify(ratingRepository, never()).saveAndFlush(movie);
     }
+
+    @Test
+    void stopsFillingWhenStopIsRequested() {
+        ImdbRating movie1 = new ImdbRating();
+        movie1.setTitle("Movie 1");
+        movie1.setYear(2000);
+        ImdbRating movie2 = new ImdbRating();
+        movie2.setTitle("Movie 2");
+        movie2.setYear(2001);
+        when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of(movie1, movie2));
+        when(wikidataService.getCountryFromWeb("Movie 1", 2000)).thenReturn(Optional.of("Country 1"));
+        when(wikidataService.getCountryFromWeb("Movie 2", 2001)).thenReturn(Optional.of("Country 2"));
+
+        countryFillService.requestStop();
+        countryFillService.fillMissingCountries();
+
+        assertEquals("Country 1", movie1.getCountryOfOrigin());
+        assertNull(movie2.getCountryOfOrigin());
+        verify(ratingRepository).saveAndFlush(movie1);
+        verify(ratingRepository, never()).saveAndFlush(movie2);
+    }
 }
