@@ -17,6 +17,10 @@ public interface ImdbRatingRepository extends JpaRepository<ImdbRating, Integer>
 
     List<ImdbRating> findByCountryOfOriginIsNull();
 
+    List<ImdbRating> findByCountryOfOriginIsNotNull();
+
+    List<ImdbRating> findByTitleAndYear(String title, Integer year);
+
     @Query("SELECT r.year, COUNT(r) " +
         "FROM ImdbRating r JOIN r.contains c " +
         "WHERE c LIKE %:fromDate% " +

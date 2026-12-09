@@ -54,7 +54,7 @@ public class ImdbRating {
     @Column(name = "runtime_minutes")
     private Integer runtimeMinutes;
 
-    @Column(name = "year")
+    @Column(name = "`year`")
     private Integer year;
 
     @Column(name = "genres")
