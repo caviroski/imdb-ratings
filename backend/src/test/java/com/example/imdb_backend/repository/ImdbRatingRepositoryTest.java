@@ -238,4 +238,20 @@ public class ImdbRatingRepositoryTest {
         assertEquals(1, result.size());
         assertEquals("tt0000017", result.get(0).getImdbConst());
     }
+
+    @Test
+    void testFindByTitleAndYearWithNoMatchingResults() {
+        ImdbRating rating = new ImdbRating();
+        rating.setImdbConst("tt0000018");
+        rating.setTitle("Some Title");
+        rating.setYear(2025);
+        rating.setCountryOfOrigin("France");
+        rating.setYourRating(10);
+
+        repository.saveAndFlush(rating);
+
+        List<ImdbRating> result = repository.findByTitleAndYear("Nonexistent Title", 2026);
+
+        assertTrue(result.isEmpty());
+    }
 }

@@ -156,6 +156,18 @@ class WebConfigTest {
         assertNoCorsHeader("/actuator/metrics/some-metric");
     }
 
+    @Test
+    void doesNotConfigureCorsForOtherFrameworkEndpointsWithQueryParameters() throws Exception {
+        assertNoCorsHeader("/actuator/metrics/some-metric?tag=some-tag");
+        assertNoCorsHeader("/actuator/loggers/some-logger?level=DEBUG");
+    }
+
+    @Test
+    void doesNotConfigureCorsForOtherFrameworkEndpointsWithPathVariablesAndQueryParameters() throws Exception {
+        assertNoCorsHeader("/actuator/metrics/some-metric?tag=some-tag");
+        assertNoCorsHeader("/actuator/loggers/some-logger?level=DEBUG");
+    }
+
     private void assertNoCorsHeader(String path) throws Exception {
         mockMvc.perform(get(path).header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN))
                 .andExpect(status().isOk())

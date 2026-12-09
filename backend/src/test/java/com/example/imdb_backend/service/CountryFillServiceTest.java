@@ -110,4 +110,14 @@ class CountryFillServiceTest {
         verify(ratingRepository).saveAndFlush(movie1);
         verify(ratingRepository, never()).saveAndFlush(movie2);
     }
+
+    @Test
+    void doesNothingWhenStopIsRequestedBeforeStarting() {
+        countryFillService.requestStop();
+        countryFillService.fillMissingCountries();
+
+        verify(ratingRepository, never()).findByCountryOfOriginIsNull();
+        verify(wikidataService, never())
+                .getCountryFromWeb(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt());
+    }
 }
