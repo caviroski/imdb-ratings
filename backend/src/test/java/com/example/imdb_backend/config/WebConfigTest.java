@@ -135,6 +135,27 @@ class WebConfigTest {
         assertNoCorsHeader("/webjars/some-library/some-file.js");
     }
 
+    @Test
+    void doesNotConfigureCorsForH2Console() throws Exception {
+        assertNoCorsHeader("/h2-console");
+        assertNoCorsHeader("/h2-console/login.do");
+        assertNoCorsHeader("/h2-console/console.css");
+    }
+
+    @Test
+    void doesNotConfigureCorsForOtherFrameworkEndpoints() throws Exception {
+        assertNoCorsHeader("/actuator/prometheus");
+        assertNoCorsHeader("/actuator/metrics");
+        assertNoCorsHeader("/actuator/loggers");
+        assertNoCorsHeader("/actuator/threaddump");
+    }
+
+    @Test
+    void doesNotConfigureCorsForOtherFrameworkEndpointsWithPathVariables() throws Exception {
+        assertNoCorsHeader("/actuator/loggers/some-logger");
+        assertNoCorsHeader("/actuator/metrics/some-metric");
+    }
+
     private void assertNoCorsHeader(String path) throws Exception {
         mockMvc.perform(get(path).header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN))
                 .andExpect(status().isOk())

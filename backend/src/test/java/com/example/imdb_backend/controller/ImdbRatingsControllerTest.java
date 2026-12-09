@@ -238,4 +238,15 @@ class ImdbRatingsControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertEquals("Error retrieving country counts: Database error", response.getBody());
     }
+
+    @Test
+    void getCountryCountsReturnsErrorWhenRepositoryReturnsNull() {
+        when(imdbRatingRepository.findMovieCountsByCountry())
+                .thenReturn(null);
+
+        ResponseEntity<?> response = controller.getCountryCounts();
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertEquals("Error retrieving country counts: Repository returned null", response.getBody());
+    }
 }
