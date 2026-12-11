@@ -38,11 +38,22 @@ export default function YearWatch() {
   const [options, setOptions] = useState([...optionsBackend]);
   const [fromDate, setFromDate] = useState('');
 
-  const handleChange = (event) => {
+  const handleChange = async (event) => {
     const selectedDate = event.target.value;
     setFromDate(selectedDate);
+
+    if (!selectedDate) {
+      setSnack({ open: true, message: 'Please select a date', color: '#e84118' });
+      return;
+    }
+
+    if (!date.includes(selectedDate)) {
+      setSnack({ open: true, message: 'Invalid date selected', color: '#e84118' });
+      return;
+    }
+
     try {
-      fetchYearCount(setDataset, setTotal, selectedDate);
+      await fetchYearCount(setDataset, setTotal, selectedDate);
     } catch (err) {
       setSnack({ open: true, message: 'Fetch year count - ' + err.message, color: '#e84118' });
       setDataset([]);
