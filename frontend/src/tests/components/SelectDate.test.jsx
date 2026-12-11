@@ -96,6 +96,18 @@ describe("SelectDate", () => {
     expect(screen.getByLabelText(customLabel)).toBeInTheDocument();
   });
 
+  test("renders with no options", () => {
+    render(
+      <SelectDate
+        value=""
+        onChange={() => {}}
+        options={[]}
+      />
+    );
+
+    expect(screen.getByLabelText(/select date/i)).toBeInTheDocument();
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
   });

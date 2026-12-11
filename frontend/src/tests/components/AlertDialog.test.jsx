@@ -94,6 +94,28 @@ describe('AlertDialog', () => {
     expect(screen.queryByText(message)).not.toBeInTheDocument();
   });
 
+  test('calls onClose when clicking outside the dialog', async () => {
+    await act(async () => {
+      render(
+        <AlertDialog
+          open={true}
+          onClose={onClose}
+          onConfirm={onConfirm}
+          title={title}
+          message={message}
+        />
+      );
+    });
+
+    const dialogBackdrop = screen.getByTestId('dialog-backdrop');
+
+    await act(async () => {
+      fireEvent.click(dialogBackdrop);
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   afterEach(() => {
     vi.clearAllMocks();
   });

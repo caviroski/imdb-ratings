@@ -4,6 +4,7 @@ import YearWatch from '../../pages/YearWatch';
 import { fetchDates } from '../../api/fetchDates';
 import { fetchYearCount } from '../../api/fetchYearCount';
 import { expectSnackbar } from '../utils/snackbarUtils';
+import { test } from 'vitest';
 
 vi.mock('../../api/fetchDates');
 vi.mock('../../api/fetchYearCount');
