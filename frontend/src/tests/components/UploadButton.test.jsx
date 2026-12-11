@@ -1,112 +1,94 @@
-import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import UploadButton from "../../components/UploadButton";
 
 describe("UploadButton", () => {
-  test("renders UploadButton component", async () => {
-    await act(async () => {
-      render(<UploadButton onUploadSuccess={() => {}} />);
-    });
-
-    expect(screen.getByText(/upload/i)).toBeInTheDocument();
-  });
-
-  test("button click triggers file input click", async () => {
-    await act(async () => {
-      render(<UploadButton onUploadSuccess={() => {}} />);
-    });
-    const button = screen.getByText(/upload/i);
-    const fileInput = screen.getByRole("button");
-    vi.spyOn(fileInput, "click");
-
-    await act(async () => {
-      button.click();
-    });
-    expect(fileInput.click).toHaveBeenCalled();
-  });
-
-  test("shows snackbar on invalid file upload", async () => {
-    await act(async () => {
-      render(<UploadButton onUploadSuccess={() => {}} />);
-    });
-    const fileInput = screen.getByTestId('file-input');
-    const badFile = new File(['hello'], 'badfile.txt', { type: 'text/plain' });
-
-    // Override the read-only files property
-    Object.defineProperty(fileInput, 'files', {value: [badFile], writable: false});
-
-    fireEvent.change(fileInput);
-    const snackbar = await waitFor(() => screen.getByTestId('snackbar'));
-
-    expect(snackbar).toHaveTextContent('Please upload a valid CSV file.');
-  });
-
-  test("shows snackbar on invalid date format in filename", async () => {
-    await act(async () => {
-      render(<UploadButton onUploadSuccess={() => {}} />);
-    });
-    const fileInput = screen.getByTestId('file-input');
-    const badDateFile = new File(['name,date\nMovie,2023-01-01'], 'invalid_date.csv', { type: 'text/csv' });
-    Object.defineProperty(fileInput, 'files', {value: [badDateFile], writable: false});
-
-    fireEvent.change(fileInput);
-    const snackbar = await waitFor(() => screen.getByTestId('snackbar'));
-    expect(snackbar).toHaveTextContent('Please upload file with valid date format dd.mm.yyyy.');
-  });
-
-  test("calls onUploadSuccess on valid file upload", async () => {
-    const mockUploadSuccess = vi.fn();
-    global.fetch = vi.fn(() =>
-      Promise.resolve({
-        ok: true,
-        text: () => Promise.resolve('Success'),
-      })
-    );
-    await act(async () => {
-      render(<UploadButton onUploadSuccess={mockUploadSuccess} />);
-    });
-    const fileInput = screen.getByTestId('file-input');
-    const goodFile = new File(['name,date\nMovie,2023-01-01'], '15.08.2023.csv', { type: 'text/csv' });
-    Object.defineProperty(fileInput, 'files', {value: [goodFile], writable: false});
-    fireEvent.change(fileInput);
-
-    await waitFor(() => expect(mockUploadSuccess).toHaveBeenCalled());
-    const snackbar = await waitFor(() => screen.getByTestId('snackbar'));
-    expect(snackbar).toHaveTextContent('Upload successful!');
-  });
-
-  test("shows snackbar on upload failure", async () => {
-    global.fetch = vi.fn(() =>
-      Promise.resolve({
-        ok: false
-      })
-    );
-
-    await act(async () => {
-      render(<UploadButton onUploadSuccess={() => {}} />);
-    });
-    const fileInput = screen.getByTestId('file-input');
-    const goodFile = new File(['name,date\nMovie,2023-01-01'], '15.08.2023.csv', { type: 'text/csv' });
-    Object.defineProperty(fileInput, 'files', {value: [goodFile], writable: false});
-    fireEvent.change(fileInput);
-    const snackbar = await waitFor(() => screen.getByTestId('snackbar'));
-    expect(snackbar).toHaveTextContent('Upload failed.');
-  });
-
-  test("shows snackbar on fetch error", async () => {
-    global.fetch = vi.fn(() => Promise.reject('API is down'));
-    await act(async () => {
-      render(<UploadButton onUploadSuccess={() => {}} />);
-    });
-    const fileInput = screen.getByTestId('file-input');
-    const goodFile = new File(['name,date\nMovie,2023-01-01'], '15.08.2023.csv', { type: 'text/csv' });
-    Object.defineProperty(fileInput, 'files', {value: [goodFile], writable: false});
-    fireEvent.change(fileInput);
-    const snackbar = await waitFor(() => screen.getByTestId('snackbar'));
-    expect(snackbar).toHaveTextContent('Upload failed.');
-  });
-
   afterEach(() => {
-    vi.resetAllMocks();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  test("renders the upload button", () => {
+    render(<UploadButton onUploadSuccess={() => {}} />);
+
+    expect(screen.getByRole("button", { name: /upload/i })).toBeInTheDocument();
+  });
+
+  test("button click triggers the file input", () => {
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const clickSpy = vi.spyOn(fileInput, "click");
+
+    fireEvent.click(screen.getByRole("button", { name: /upload/i }));
+
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+  });
+
+  test("shows a snackbar for an invalid file type", async () => {
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const invalidFile = new File(["hello"], "badfile.txt", { type: "text/plain" });
+
+    fireEvent.change(fileInput, { target: { files: [invalidFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent(
+      "Please upload a valid CSV file."
+    );
+  });
+
+  test("shows a snackbar for an invalid date in the filename", async () => {
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const invalidDateFile = new File(["data"], "invalid_date.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [invalidDateFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent(
+      "Please upload file with valid date format dd.mm.yyyy."
+    );
+  });
+
+  test("calls onUploadSuccess after a successful upload", async () => {
+    const onUploadSuccess = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve({
+          ok: true,
+          text: () => Promise.resolve("Success"),
+        })
+      )
+    );
+    render(<UploadButton onUploadSuccess={onUploadSuccess} />);
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+
+    await waitFor(() => expect(onUploadSuccess).toHaveBeenCalledTimes(1));
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload successful!");
+  });
+
+  test("shows a snackbar when the upload fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve({ ok: false })));
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
+  });
+
+  test("shows a snackbar when the upload request rejects", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("API is down"))));
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
   });
 });

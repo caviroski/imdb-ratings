@@ -39,4 +39,85 @@ describe("SnackbarMessage", () => {
 
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
+
+  test("calls onClose when the close button is clicked", () => {
+    const message = "This is a test message";
+    const handleClose = vi.fn();
+
+    render(<SnackbarMessage open message={message} onClose={handleClose} />);
+
+    const closeButton = screen.getByRole("button", { name: /close/i });
+    closeButton.click();
+
+    expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not call onClose when the duration elapses if open is false", () => {
+    vi.useFakeTimers();
+    const message = "This is a test message";
+    const handleClose = vi.fn();
+
+    render(<SnackbarMessage open={false} message={message} onClose={handleClose} duration={1000} />);
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  test("does not call onClose when the close button is clicked if open is false", () => {
+    const message = "This is a test message";
+    const handleClose = vi.fn();
+
+    render(<SnackbarMessage open={false} message={message} onClose={handleClose} />);
+
+    const closeButton = screen.queryByRole("button", { name: /close/i });
+    expect(closeButton).not.toBeInTheDocument();
+
+    if (closeButton) {
+      closeButton.click();
+    }
+
+    expect(handleClose).not.toHaveBeenCalled();
+  });
+
+  test("renders with the correct severity class", () => {
+    const message = "This is a test message";
+    const severity = "error";
+
+    render(<SnackbarMessage open message={message} onClose={() => {}} severity={severity} />);
+
+    const snackbarElement = screen.getByText(message).closest(".MuiSnackbar-root");
+    expect(snackbarElement).toHaveClass(`MuiSnackbar-${severity}`);
+  });
+
+  test("renders with the default severity class when no severity is provided", () => {
+    const message = "This is a test message";
+
+    render(<SnackbarMessage open message={message} onClose={() => {}} />);
+
+    const snackbarElement = screen.getByText(message).closest(".MuiSnackbar-root");
+    expect(snackbarElement).toHaveClass("MuiSnackbar-info");
+  });
+
+  test("renders with the correct severity class when severity is 'success'", () => {
+    const message = "This is a test message";
+    const severity = "success";
+
+    render(<SnackbarMessage open message={message} onClose={() => {}} severity={severity} />);
+
+    const snackbarElement = screen.getByText(message).closest(".MuiSnackbar-root");
+    expect(snackbarElement).toHaveClass(`MuiSnackbar-${severity}`);
+  });
+
+  test("renders with the correct severity class when severity is 'warning'", () => {
+    const message = "This is a test message";
+    const severity = "warning";
+
+    render(<SnackbarMessage open message={message} onClose={() => {}} severity={severity} />);
+
+    const snackbarElement = screen.getByText(message).closest(".MuiSnackbar-root");
+    expect(snackbarElement).toHaveClass(`MuiSnackbar-${severity}`);
+  });
 });

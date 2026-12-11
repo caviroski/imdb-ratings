@@ -40,4 +40,66 @@ describe('YearWatch', () => {
       expect(fetchYearCount).toHaveBeenCalledTimes(1);
     });
   });
+
+  test('displays snackbar message on fetch error', async () => {
+    fetchDates.mockImplementationOnce((setDates) => {
+      throw new Error('Failed to fetch dates');
+    });
+
+    render(<YearWatch />);
+
+    await expectSnackbar('Failed to fetch dates');
+  });
+
+  test('displays snackbar message on fetchYearCount error', async () => {
+    const mockDates = ['01.01.2010', '02.02.2020'];
+    fetchDates.mockImplementationOnce((setDates) => setDates(mockDates));
+
+    fetchYearCount.mockImplementationOnce((setDataset, setTotal, date) => {
+      throw new Error('Failed to fetch year count');
+    });
+
+    render(<YearWatch />);
+
+    await expectSnackbar('Failed to fetch year count');
+  });
+
+  test('displays snackbar message on invalid date selection', async () => {
+    const mockDates = ['01.01.2010', '02.02.2020'];
+    fetchDates.mockImplementationOnce((setDates) => setDates(mockDates));
+
+    render(<YearWatch />);
+
+    const selectDate = screen.getByTestId('select-date');
+    fireEvent.change(selectDate, { target: { value: 'invalid-date' } });
+
+    await expectSnackbar('Invalid date selected');
+  });
+
+  test('displays snackbar message on empty date selection', async () => {
+    const mockDates = ['01.01.2010', '02.02.2020'];
+    fetchDates.mockImplementationOnce((setDates) => setDates(mockDates));
+
+    render(<YearWatch />);
+
+    const selectDate = screen.getByTestId('select-date');
+    fireEvent.change(selectDate, { target: { value: '' } });
+
+    await expectSnackbar('Please select a date');
+
+  });
+
+  test('displays snackbar message on fetchYearCount error after date selection', async () => {
+    const mockDates = ['01.01.2010', '02.02.2020'];
+    fetchDates.mockImplementationOnce((setDates) => setDates(mockDates));
+
+    fetchYearCount.mockImplementationOnce((setDataset, setTotal, date) => {
+      throw new Error('Failed to fetch year count after date selection');
+    });
+
+    render(<YearWatch />);
+
+    
+
+  });
 });
