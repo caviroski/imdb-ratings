@@ -13,6 +13,11 @@ export default function AlertDialog({open, onClose, onConfirm, title, message}) 
       aria-labelledby="alert-dialog-title"
       aria-describedby="alert-dialog-description"
       closeAfterTransition={false}
+      slotProps={{
+        backdrop: {
+          'data-testid': 'dialog-backdrop'
+        }
+      }}
     >
       <DialogTitle id="alert-dialog-title">
         {title}

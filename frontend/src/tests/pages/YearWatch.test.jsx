@@ -155,21 +155,4 @@ describe("YearWatch", () => {
     expect(await screen.findByText("Total watched: 50 items")).toBeInTheDocument();
   });
 
-  test("shows a snackbar when the upload request times out", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(
-        () =>
-          new Promise((resolve) => {
-            setTimeout(() => resolve({ ok: true, text: () => Promise.resolve("Success") }), 10000);
-          })
-      )
-    );
-
-    render(<YearWatch />);
-
-    const fileInput = screen.getByTestId("file-input");
-    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
-    fireEvent.change(fileInput, { target: { files: [validFile] } });
-  });
 });

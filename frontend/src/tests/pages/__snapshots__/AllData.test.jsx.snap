@@ -45,7 +45,7 @@ exports[`AllData > snapshot test 1`] = `
               aria-invalid="false"
               class="MuiSelect-nativeInput css-j0riat-MuiSelect-nativeInput"
               data-testid="test-select-date"
-              id="_r_kp_"
+              id="_r_kr_"
               tabindex="-1"
               value=""
             />
@@ -1316,7 +1316,7 @@ exports[`AllData > snapshot test 1`] = `
                   />
                   <p
                     class="MuiTablePagination-selectLabel css-s09cke-MuiTablePagination-selectLabel"
-                    id="_r_kr_"
+                    id="_r_kt_"
                   >
                     Rows per page:
                   </p>
@@ -1326,9 +1326,9 @@ exports[`AllData > snapshot test 1`] = `
                     <div
                       aria-expanded="false"
                       aria-haspopup="listbox"
-                      aria-labelledby="_r_kr_"
+                      aria-labelledby="_r_kt_"
                       class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-gxx9cp-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
-                      id="_r_kq_"
+                      id="_r_ks_"
                       role="combobox"
                       tabindex="0"
                     >
@@ -1338,7 +1338,7 @@ exports[`AllData > snapshot test 1`] = `
                       aria-hidden="true"
                       aria-invalid="false"
                       class="MuiSelect-nativeInput css-j0riat-MuiSelect-nativeInput"
-                      id="_r_kt_"
+                      id="_r_kv_"
                       tabindex="-1"
                       value="100"
                     />

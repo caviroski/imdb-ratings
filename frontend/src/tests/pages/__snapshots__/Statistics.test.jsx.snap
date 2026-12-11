@@ -40,7 +40,7 @@ exports[`Statistics component > snapshot test 1`] = `
               aria-invalid="false"
               class="MuiSelect-nativeInput css-j0riat-MuiSelect-nativeInput"
               data-testid="select-date"
-              id="_r_sb_"
+              id="_r_sf_"
               tabindex="-1"
               value="01.01.2010"
             />
@@ -508,7 +508,7 @@ exports[`Statistics component > snapshot test 1`] = `
                     />
                     <p
                       class="MuiTablePagination-selectLabel css-s09cke-MuiTablePagination-selectLabel"
-                      id="_r_sd_"
+                      id="_r_sh_"
                     >
                       Rows per page:
                     </p>
@@ -518,9 +518,9 @@ exports[`Statistics component > snapshot test 1`] = `
                       <div
                         aria-expanded="false"
                         aria-haspopup="listbox"
-                        aria-labelledby="_r_sd_"
+                        aria-labelledby="_r_sh_"
                         class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-gxx9cp-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
-                        id="_r_sc_"
+                        id="_r_sg_"
                         role="combobox"
                         tabindex="0"
                       >
@@ -530,7 +530,7 @@ exports[`Statistics component > snapshot test 1`] = `
                         aria-hidden="true"
                         aria-invalid="false"
                         class="MuiSelect-nativeInput css-j0riat-MuiSelect-nativeInput"
-                        id="_r_sf_"
+                        id="_r_sj_"
                         tabindex="-1"
                         value="100"
                       />
@@ -950,7 +950,7 @@ exports[`Statistics component > snapshot test 1`] = `
                     />
                     <p
                       class="MuiTablePagination-selectLabel css-s09cke-MuiTablePagination-selectLabel"
-                      id="_r_sl_"
+                      id="_r_sp_"
                     >
                       Rows per page:
                     </p>
@@ -960,9 +960,9 @@ exports[`Statistics component > snapshot test 1`] = `
                       <div
                         aria-expanded="false"
                         aria-haspopup="listbox"
-                        aria-labelledby="_r_sl_"
+                        aria-labelledby="_r_sp_"
                         class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-gxx9cp-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
-                        id="_r_sk_"
+                        id="_r_so_"
                         role="combobox"
                         tabindex="0"
                       >
@@ -972,7 +972,7 @@ exports[`Statistics component > snapshot test 1`] = `
                         aria-hidden="true"
                         aria-invalid="false"
                         class="MuiSelect-nativeInput css-j0riat-MuiSelect-nativeInput"
-                        id="_r_sn_"
+                        id="_r_sr_"
                         tabindex="-1"
                         value="100"
                       />
@@ -1485,7 +1485,7 @@ exports[`Statistics component > snapshot test 1`] = `
                     />
                     <p
                       class="MuiTablePagination-selectLabel css-s09cke-MuiTablePagination-selectLabel"
-                      id="_r_st_"
+                      id="_r_t1_"
                     >
                       Rows per page:
                     </p>
@@ -1495,9 +1495,9 @@ exports[`Statistics component > snapshot test 1`] = `
                       <div
                         aria-expanded="false"
                         aria-haspopup="listbox"
-                        aria-labelledby="_r_st_"
+                        aria-labelledby="_r_t1_"
                         class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-gxx9cp-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
-                        id="_r_ss_"
+                        id="_r_t0_"
                         role="combobox"
                         tabindex="0"
                       >
@@ -1507,7 +1507,7 @@ exports[`Statistics component > snapshot test 1`] = `
                         aria-hidden="true"
                         aria-invalid="false"
                         class="MuiSelect-nativeInput css-j0riat-MuiSelect-nativeInput"
-                        id="_r_sv_"
+                        id="_r_t3_"
                         tabindex="-1"
                         value="100"
                       />

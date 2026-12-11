@@ -109,8 +109,10 @@ describe("UploadButton", () => {
 
     fireEvent.change(fileInput, { target: { files: [validFile] } });
 
-    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
-  });
+    expect(
+      await screen.findByTestId("snackbar", {}, { timeout: 6000 })
+    ).toHaveTextContent("Upload failed.");
+  }, 7000);
 
   test("shows a snackbar when the upload request returns an error message", async () => {
     vi.stubGlobal(

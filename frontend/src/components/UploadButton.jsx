@@ -37,16 +37,31 @@ const UploadButton = ({ onUploadSuccess }) => {
       const formData = new FormData();
       formData.append('file', file);
 
-      fetch('http://localhost:8080/api/imdb-ratings/upload', {
-        method: 'POST',
-        body: formData,
-      }).then((res) => {
+      const controller = new AbortController();
+      let timeoutId;
+      const timeoutPromise = new Promise((_, reject) => {
+        timeoutId = window.setTimeout(() => {
+          controller.abort();
+          reject(new Error('Upload timed out'));
+        }, 5000);
+      });
+
+      Promise.race([
+        fetch('http://localhost:8080/api/imdb-ratings/upload', {
+          method: 'POST',
+          body: formData,
+          signal: controller.signal
+        }),
+        timeoutPromise
+      ]).then((res) => {
         if (!res.ok) throw new Error('Upload failed');
         return res.text();
       }).then((data) => {
+        window.clearTimeout(timeoutId);
         setSnack({ open: true, message: 'Upload successful! ' + data, color: '#44bd32' });
         onUploadSuccess && onUploadSuccess();
       }).catch((err) => {
+        window.clearTimeout(timeoutId);
         setSnack({ open: true, message: 'Upload failed.', color: '#e74c3c' });
       });
     }
