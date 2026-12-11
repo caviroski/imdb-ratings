@@ -115,7 +115,78 @@ class WikidataServiceTest {
         assertEquals(Optional.empty(), service.getCountryFromWeb("Amelie", 2001));
     }
 
-    @SuppressWarnings("unchecked")
+    @Test
+    void returnsEmptyWhenWikidataResponseIsMalformed() {
+        mockExchange(
+                "Not a JSON",
+                "Also not a JSON",
+                "Still not a JSON");
+
+        assertEquals(Optional.empty(), service.getCountryFromWeb("Amelie", 2001));
+    }
+
+    @Test
+    void returnsEmptyWhenWikidataResponseIsMissingFields() {
+        mockExchange(
+                """
+                {"search":[{"id":"Q1"}]}
+                """,
+                """
+                {"entities":{"Q1":{"claims":{}}}}
+                """,
+                """
+                {"entities":{"Q142":{}}}
+                """);
+
+        assertEquals(Optional.empty(), service.getCountryFromWeb("Amelie", 2001));
+    }
+
+    @Test
+    void returnsEmptyWhenWikidataResponseIsMissingDescription() {
+        mockExchange(
+                """
+                {"search":[{"id":"Q1"}]}
+                """,
+                """
+                {"entities":{"Q1":{"claims":{"P495":[{"mainsnak":{"datavalue":{"value":{"id":"Q142"}}}}]}}}}
+                """,
+                """
+                {"entities":{"Q142":{"labels":{"en":{"value":"France"}}}}}
+                """);
+
+        assertEquals(Optional.empty(), service.getCountryFromWeb("Amelie", 2001));
+    }
+
+    @Test
+    void returnsEmptyWhenWikidataResponseIsMissingCountryLabel() {
+        mockExchange(
+                """
+                {"search":[{"id":"Q1","description":"2001 film directed by Jean-Pierre Jeunet"}]}
+                """,
+                """
+                {"entities":{"Q1":{"claims":{"P495":[{"mainsnak":{"datavalue":{"value":{"id":"Q142"}}}}]}}}}
+                """,
+                """
+                {"entities":{"Q142":{}}}
+                """);
+
+        assertEquals(Optional.empty(), service.getCountryFromWeb("Amelie", 2001));
+    }
+
+    @Test
+    void returnsEmptyWhenWikidataResponseIsMissingCountryClaim() {
+        mockExchange(
+                """
+                {"search":[{"id":"Q1","description":"2001 film directed by Jean-Pierre Jeunet"}]}
+                """,
+                """
+                {"entities":{"Q1":{"claims":{}}}}
+                """,
+                null);
+
+        assertEquals(Optional.empty(), service.getCountryFromWeb("Amelie", 2001));
+    }
+
     private void mockExchange(String searchBody, String entityBody, String countryBody) {
         doAnswer(invocation -> {
             String url = invocation.getArgument(0);
