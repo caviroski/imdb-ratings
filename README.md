@@ -1,25 +1,123 @@
-# Web application for exported IMDb Ratings.
+# 🎬 IMDb Ratings Explorer
 
-In the moment you can compare ratings from different dates and see how many movies you have watched per for every year.
+A full-stack web application for exploring, comparing, and visualizing your exported IMDb ratings.
 
-All of the features have a selection for file, you can upload multiple imdb-ratings cvs files and choose the one that you want the data to be read from, or compare two
-ratings from different dates.
+> Originally described as: *“At the moment you can compare ratings from different dates and see how many movies you have watched for every year.”*
 
-New features comming.
+## ✨ Features
 
-1. Upload File
-<img width="1057" height="469" alt="Screenshot 2025-08-18 135256" src="https://github.com/user-attachments/assets/5e953c09-ce05-4163-bdcf-87a88b723315" />
+- 📁 **Upload IMDb CSV exports** and keep multiple rating files available.
+- 🗂️ **Choose a file** to use as the source for an analysis.
+- 🔄 **Compare ratings** from two different dates.
+- 📅 **Explore movies watched by year**.
+- 📊 View ratings and IMDb activity through charts and tables.
 
-2. Choose dates to compare
-<img width="1189" height="723" alt="Screenshot 2025-08-18 135320" src="https://github.com/user-attachments/assets/05a91fb0-dbca-4bfd-bc5d-e9871b68e511" />
+## 🖼️ Screenshots
 
-3.Year Watch
-<img width="1898" height="524" alt="Screenshot 2025-08-18 135340" src="https://github.com/user-attachments/assets/46ef34cd-597a-4939-8dca-78c8ad589d34" />
+### 1. Upload a ratings file
 
-Tech Stack
-    Java
-    Spring Boot
-    React.js
-    MUI
-    HTML
-    CSS
+Upload one or more exported IMDb ratings CSV files and select the data you want to use.
+
+<img width="1057" height="469" alt="Upload file screen" src="https://github.com/user-attachments/assets/5e953c09-ce05-4163-bdcf-87a88b723315" />
+
+### 2. Choose dates to compare
+
+Select ratings from different dates to see how your collection and ratings have changed.
+
+<img width="1189" height="723" alt="Choose dates to compare screen" src="https://github.com/user-attachments/assets/05a91fb0-dbca-4bfd-bc5d-e9871b68e511" />
+
+### 3. Explore your year watch
+
+See how many movies you have watched for every year.
+
+<img width="1898" height="524" alt="Year watch screen" src="https://github.com/user-attachments/assets/46ef34cd-597a-4939-8dca-78c8ad589d34" />
+
+## 🛠️ Tech Stack
+
+### Frontend
+
+- ⚛️ React
+- ⚡ Vite
+- 🎨 Material UI
+- 📈 MUI X Charts
+- 📋 MUI X Data Grid
+- 🧪 Vitest and Cypress
+
+### Backend
+
+- ☕ Java 17
+- 🌱 Spring Boot
+- 🗄️ Spring Data JPA
+- 🐬 MySQL
+- 📄 OpenCSV
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Java 17
+- Maven
+- Node.js and npm
+- MySQL
+
+### 1. Configure MySQL
+
+Create a database named `imdb`, or update `backend/src/main/resources/application.properties` if you use different database settings:
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/imdb
+spring.datasource.username=root
+spring.datasource.password=
+```
+
+### 2. Start the backend
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+The backend runs on `http://localhost:8080`.
+
+### 3. Start the frontend
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+## 🧪 Running Tests
+
+### Frontend
+
+```powershell
+cd frontend
+npm test
+npm run cy:run
+```
+
+### Backend
+
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+
+## 🗺️ Project Structure
+
+```text
+imdb-ratings/
+├── backend/    # Spring Boot API and data import logic
+├── frontend/   # React application and visualizations
+└── README.md
+```
+
+## 🔮 Future Improvements
+
+- Add more rating comparison views
+- Add more filtering and visualization options
+- Improve the data import experience
+- Expand analytics for personal watch history
