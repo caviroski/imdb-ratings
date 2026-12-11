@@ -11,6 +11,20 @@ public class ComparisonDTO {
     private int difference;
     private String link;
 
+    public ComparisonDTO() {
+    }
+
+    public ComparisonDTO(int id, LocalDate dateRated, String name, int firstDate,
+                         int secondDate, int difference, String link) {
+        this.id = id;
+        this.dateRated = dateRated;
+        this.name = name;
+        this.firstDate = firstDate;
+        this.secondDate = secondDate;
+        this.difference = difference;
+        this.link = link;
+    }
+
     // Getters and setters
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }

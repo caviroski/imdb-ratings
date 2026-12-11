@@ -43,4 +43,58 @@ class ComparisonDTOTest {
         assertEquals(0, dto.getDifference());
         assertNull(dto.getLink());
     }
+
+    @Test
+    void canBeConstructedWithAllValues() {
+        LocalDate dateRated = LocalDate.of(2026, 12, 7);
+        ComparisonDTO dto = new ComparisonDTO(42, dateRated, "Example (2025)", 100, 125, 25, "https://www.imdb.com/title/tt1234567/");
+
+        assertEquals(42, dto.getId());
+        assertEquals(dateRated, dto.getDateRated());
+        assertEquals("Example (2025)", dto.getName());
+        assertEquals(100, dto.getFirstDate());
+        assertEquals(125, dto.getSecondDate());
+        assertEquals(25, dto.getDifference());
+        assertEquals("https://www.imdb.com/title/tt1234567/", dto.getLink());
+    }
+
+    @Test
+    void canBeConstructedWithNoValues() {
+        ComparisonDTO dto = new ComparisonDTO();
+
+        assertEquals(0, dto.getId());
+        assertNull(dto.getDateRated());
+        assertNull(dto.getName());
+        assertEquals(0, dto.getFirstDate());
+        assertEquals(0, dto.getSecondDate());
+        assertEquals(0, dto.getDifference());
+        assertNull(dto.getLink());
+    }
+
+    @Test
+    void canBeConstructedWithSomeValues() {
+        LocalDate dateRated = LocalDate.of(2026, 12, 7);
+        ComparisonDTO dto = new ComparisonDTO(42, dateRated, "Example (2025)", 100, 125, 25, null);
+
+        assertEquals(42, dto.getId());
+        assertEquals(dateRated, dto.getDateRated());
+        assertEquals("Example (2025)", dto.getName());
+        assertEquals(100, dto.getFirstDate());
+        assertEquals(125, dto.getSecondDate());
+        assertEquals(25, dto.getDifference());
+        assertNull(dto.getLink());
+    }
+
+    @Test
+    void canBeConstructedWithNullValues() {
+        ComparisonDTO dto = new ComparisonDTO(0, null, null, 0, 0, 0, null);
+
+        assertEquals(0, dto.getId());
+        assertNull(dto.getDateRated());
+        assertNull(dto.getName());
+        assertEquals(0, dto.getFirstDate());
+        assertEquals(0, dto.getSecondDate());
+        assertEquals(0, dto.getDifference());
+        assertNull(dto.getLink());
+    }
 }
