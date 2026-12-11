@@ -97,4 +97,46 @@ class ComparisonDTOTest {
         assertEquals(0, dto.getDifference());
         assertNull(dto.getLink());
     }
+
+    @Test
+    void canBeConstructedWithNegativeValues() {
+        LocalDate dateRated = LocalDate.of(2026, 12, 7);
+        ComparisonDTO dto = new ComparisonDTO(-1, dateRated, "Example (2025)", -100, -125, -25, "https://www.imdb.com/title/tt1234567/");
+
+        assertEquals(-1, dto.getId());
+        assertEquals(dateRated, dto.getDateRated());
+        assertEquals("Example (2025)", dto.getName());
+        assertEquals(-100, dto.getFirstDate());
+        assertEquals(-125, dto.getSecondDate());
+        assertEquals(-25, dto.getDifference());
+        assertEquals("https://www.imdb.com/title/tt1234567/", dto.getLink());
+    }
+
+    @Test
+    void canBeConstructedWithZeroValues() {
+        LocalDate dateRated = LocalDate.of(2026, 12, 7);
+        ComparisonDTO dto = new ComparisonDTO(0, dateRated, "Example (2025)", 0, 0, 0, "https://www.imdb.com/title/tt1234567/");
+
+        assertEquals(0, dto.getId());
+        assertEquals(dateRated, dto.getDateRated());
+        assertEquals("Example (2025)", dto.getName());
+        assertEquals(0, dto.getFirstDate());
+        assertEquals(0, dto.getSecondDate());
+        assertEquals(0, dto.getDifference());
+        assertEquals("https://www.imdb.com/title/tt1234567/", dto.getLink());
+    }
+
+    @Test
+    void canBeConstructedWithEmptyStringValues() {
+        LocalDate dateRated = LocalDate.of(2026, 12, 7);
+        ComparisonDTO dto = new ComparisonDTO(0, dateRated, "", 0, 0, 0, "");
+
+        assertEquals(0, dto.getId());
+        assertEquals(dateRated, dto.getDateRated());
+        assertEquals("", dto.getName());
+        assertEquals(0, dto.getFirstDate());
+        assertEquals(0, dto.getSecondDate());
+        assertEquals(0, dto.getDifference());
+        assertEquals("", dto.getLink());
+    }
 }
