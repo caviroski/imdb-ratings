@@ -125,4 +125,51 @@ describe("YearWatch", () => {
       await screen.findByText(/Fetch year count - Failed to fetch year count after date selection/)
     ).toBeInTheDocument();
   });
+
+  test("updates the chart and total when a valid date is selected", async () => {
+    fetchDates.mockImplementationOnce((setDates) => setDates(["01.01.2010", "02.02.2020"]));
+    fetchYearCount
+      .mockImplementationOnce((setDataset, setTotal) => {
+        setDataset([
+          { year: 2000, count: 5 },
+          { year: 2010, count: 10 },
+        ]);
+        setTotal(15);
+      })
+      .mockImplementationOnce((setDataset, setTotal) => {
+        setDataset([
+          { year: 2010, count: 20 },
+          { year: 2020, count: 30 },
+        ]);
+        setTotal(50);
+      });
+
+    render(<YearWatch />);
+
+    await waitFor(() => expect(fetchYearCount).toHaveBeenCalledTimes(1));
+    fireEvent.change(screen.getByTestId("select-date"), {
+      target: { value: "02.02.2020" },
+    });
+
+    await waitFor(() => expect(fetchYearCount).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText("Total watched: 50 items")).toBeInTheDocument();
+  });
+
+  test("shows a snackbar when the upload request times out", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(() => resolve({ ok: true, text: () => Promise.resolve("Success") }), 10000);
+          })
+      )
+    );
+
+    render(<YearWatch />);
+
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+  });
 });

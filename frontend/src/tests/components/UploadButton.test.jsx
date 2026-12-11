@@ -91,4 +91,79 @@ describe("UploadButton", () => {
 
     expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
   });
+
+  test("shows a snackbar when the upload request times out", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise((resolve) => {
+            setTimeout(() => resolve({ ok: true, text: () => Promise.resolve("Success") }), 6000);
+          })
+      )
+    );
+
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
+  });
+
+  test("shows a snackbar when the upload request returns an error message", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve({
+          ok: false,
+          text: () => Promise.resolve("Server error"),
+        })
+      )
+    );
+
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
+  });
+
+  test("shows a snackbar when the upload request returns an unexpected response", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve({
+          ok: false,
+          text: () => Promise.resolve("Unexpected response"),
+        })
+      )
+    );
+
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
+  });
+
+  test("shows a snackbar when the upload request returns an unexpected response", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve({ ok: false, text: () => Promise.resolve("Unexpected response") }))
+    );
+
+    render(<UploadButton onUploadSuccess={() => {}} />);
+    const fileInput = screen.getByTestId("file-input");
+    const validFile = new File(["data"], "15.08.2023.csv", { type: "text/csv" });
+
+    fireEvent.change(fileInput, { target: { files: [validFile] } });
+
+    expect(await screen.findByTestId("snackbar")).toHaveTextContent("Upload failed.");
+  });
 });
