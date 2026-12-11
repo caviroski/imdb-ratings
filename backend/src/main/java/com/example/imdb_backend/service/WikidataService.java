@@ -25,12 +25,18 @@ public class WikidataService {
     private static final String WIKIDATA_COUNTRY_PROPERTY = 
             "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=%s&props=labels&languages=en&format=json";
 
-    private final RestTemplate restTemplate = new RestTemplate();
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final RestTemplate restTemplate;
+    private final ObjectMapper objectMapper;
 
     private final HttpHeaders headers;
 
     public WikidataService() {
+        this(new RestTemplate(), new ObjectMapper());
+    }
+
+    public WikidataService(RestTemplate restTemplate, ObjectMapper objectMapper) {
+        this.restTemplate = restTemplate;
+        this.objectMapper = objectMapper;
         headers = new HttpHeaders();
         headers.set("User-Agent", "MovieDatabaseApp/1.0 (https://github.com/caviroski/imdb-ratings)");
         headers.set("Accept", "application/json");
