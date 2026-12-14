@@ -2,11 +2,11 @@
 
 [![Unit Tests](https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml)
 [![E2E Tests](https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml/badge.svg)](https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml)
-![Made with Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)
-![Made with React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=black)
-![Made with Vite](https://img.shields.io/badge/Vite-8.0.3-646CFF?logo=vite&logoColor=white)
-![Made with Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)
-![Database MySQL](https://img.shields.io/badge/MySQL-8.0.46-4479A1?logo=mysql&logoColor=white)
+[![Made with Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)](https://github.com/openjdk/jdk)
+[![Made with React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=black)](https://github.com/facebook/react)
+[![Made with Vite](https://img.shields.io/badge/Vite-8.0.3-646CFF?logo=vite&logoColor=white)](https://github.com/vitejs/vite)
+[![Made with Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)](https://github.com/spring-projects/spring-boot)
+[![Database MySQL](https://img.shields.io/badge/MySQL-8.0.46-4479A1?logo=mysql&logoColor=white)](https://github.com/mysql/mysql-server)
 ![Web app](https://img.shields.io/badge/Platform-Web-blue)
 
 A full-stack web application for exploring, comparing, and visualizing your exported IMDb ratings.
