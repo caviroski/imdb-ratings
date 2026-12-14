@@ -21,7 +21,28 @@ vi.mock("../../components/SelectDate", () => ({
   ),
 }));
 vi.mock("@mui/x-charts/BarChart", () => ({
-  BarChart: () => <div data-testid="bar-chart-mock">BarChart Mock</div>,
+  BarChart: ({ onItemClick, series, xAxis }) => {
+    const showTick = xAxis[0].tickLabelInterval();
+    const formattedYear = xAxis[0].valueFormatter(2000);
+    const formattedCount = series[0].valueFormatter(5);
+
+    return (
+      <>
+        <button
+          data-testid="bar-chart-mock"
+          onClick={(event) => onItemClick(event, { dataIndex: 0 })}
+        >
+          {showTick ? `${formattedYear}: ${formattedCount}` : 'No tick'}
+        </button>
+        <button
+          data-testid="bar-chart-without-item"
+          onClick={(event) => onItemClick(event, undefined)}
+        >
+          Empty chart event
+        </button>
+      </>
+    );
+  },
 }));
 
 describe("YearWatch", () => {
@@ -48,9 +69,19 @@ describe("YearWatch", () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId("select-date")).toBeInTheDocument();
     expect(screen.getByTestId("bar-chart-mock")).toBeInTheDocument();
+    expect(screen.getByTestId("bar-chart-mock")).toHaveTextContent("2000: 5");
     expect(await screen.findByText("Total watched: 15 items")).toBeInTheDocument();
     expect(fetchDates).toHaveBeenCalledTimes(1);
     expect(fetchYearCount).toHaveBeenCalledWith(expect.any(Function), expect.any(Function), "");
+
+    const openWindow = vi.spyOn(window, "open").mockImplementation(() => null);
+    fireEvent.click(screen.getByTestId("bar-chart-mock"));
+    expect(openWindow).toHaveBeenCalledWith(
+      "https://www.imdb.com/search/title/?release_date=2000-01-01,2000-12-31&my_ratings=restrict&count=250",
+      "_blank"
+    );
+    fireEvent.click(screen.getByTestId("bar-chart-without-item"));
+    expect(openWindow).toHaveBeenCalledTimes(1);
   });
 
   test("shows a snackbar when loading dates fails", async () => {
@@ -90,6 +121,10 @@ describe("YearWatch", () => {
     });
 
     expect(await screen.findByText(/Invalid date selected/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /close/i }));
+    await waitFor(() =>
+      expect(screen.queryByText(/Invalid date selected/)).not.toBeInTheDocument()
+    );
   });
 
   test("shows a snackbar when the date selection is empty", async () => {

@@ -87,6 +87,18 @@ describe('Compare component', () => {
     expect(fetchComparison).toHaveBeenCalled();
   });
 
+  test('does not fetch comparison when only the second date is selected', async () => {
+    fetchDates.mockImplementationOnce((setDates) => setDates(["01.01.2010", "02.01.2010"]));
+
+    render(<Compare />);
+
+    const combobox = screen.getByTestId('select-to-date').closest('.MuiSelect-root');
+    await userEvent.click(within(combobox).getByRole('combobox'));
+    await userEvent.click(screen.getByText('02.01.2010'));
+
+    expect(fetchComparison).not.toHaveBeenCalled();
+  });
+
   test('displays error message when fetchComparison fails', async () => {
     const mockDates = ["01.01.2010", "02.01.2010"];
     const mockError = 'Failed to fetch comparison data';
@@ -112,6 +124,11 @@ describe('Compare component', () => {
 
     await waitFor(() =>
       expect(screen.getByText((content) => content.includes(mockError))).toBeInTheDocument()
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: /close/i }));
+    await waitFor(() =>
+      expect(screen.queryByText((content) => content.includes(mockError))).not.toBeInTheDocument()
     );
   });
 

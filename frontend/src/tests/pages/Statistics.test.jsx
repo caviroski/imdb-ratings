@@ -142,6 +142,12 @@ describe('Statistics component', () => {
     await waitFor(() =>
       expect(screen.getByText(/Fetch title type - Failed to fetch title type counts data/i)).toBeInTheDocument()
     );
+
+    await userEvent.click(screen.getByRole('button', { name: /close/i }));
+    await waitFor(() =>
+      expect(screen.queryByText(/Fetch title type - Failed to fetch title type counts data/i))
+        .not.toBeInTheDocument()
+    );
   });
 
   test('handles fetchGenreStats error gracefully', async () => {

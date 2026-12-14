@@ -97,6 +97,24 @@ describe("Upload page", () => {
     });
   });
 
+  test("closes the confirmation dialog without deleting the file", async () => {
+    fetchDates.mockImplementationOnce((setDates) => setDates(["01.01.2010"]));
+
+    render(<Upload />);
+
+    await userEvent.click(screen.getByTestId("delete-button-01.01.2010"));
+    expect(screen.getByText("Are you sure you want to delete all the entries from 01.01.2010?"))
+      .toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Are you sure you want to delete all the entries from 01.01.2010?"))
+        .not.toBeInTheDocument();
+    });
+    expect(deleteFileByName).not.toHaveBeenCalled();
+  });
+
   test("snackbar closes", async () => {
     const mockDates = ["02.02.2020"];
     fetchDates.mockImplementationOnce((setDates) => setDates(mockDates));
