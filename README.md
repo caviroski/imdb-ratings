@@ -1,12 +1,12 @@
 # 🎬 IMDb Ratings Explorer
 
-[![Unit Tests](https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml)
-[![E2E Tests](https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml/badge.svg)](https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml)
-[![Made with Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)](https://github.com/openjdk/jdk)
-[![Made with React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=black)](https://github.com/facebook/react)
-[![Made with Vite](https://img.shields.io/badge/Vite-8.0.3-646CFF?logo=vite&logoColor=white)](https://github.com/vitejs/vite)
-[![Made with Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)](https://github.com/spring-projects/spring-boot)
-[![Database MySQL](https://img.shields.io/badge/MySQL-8.0.46-4479A1?logo=mysql&logoColor=white)](https://github.com/mysql/mysql-server)
+<a href="https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml" target="_blank" rel="noopener noreferrer"><img src="https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml/badge.svg" alt="Unit Tests"></a>
+<a href="https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml" target="_blank" rel="noopener noreferrer"><img src="https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml/badge.svg" alt="E2E Tests"></a>
+<a href="https://github.com/openjdk/jdk" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white" alt="Made with Java"></a>
+<a href="https://github.com/facebook/react" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=black" alt="Made with React"></a>
+<a href="https://github.com/vitejs/vite" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Vite-8.0.3-646CFF?logo=vite&logoColor=white" alt="Made with Vite"></a>
+<a href="https://github.com/spring-projects/spring-boot" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white" alt="Made with Spring Boot"></a>
+<a href="https://github.com/mysql/mysql-server" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/MySQL-8.0.46-4479A1?logo=mysql&logoColor=white" alt="Database MySQL"></a>
 ![Web app](https://img.shields.io/badge/Platform-Web-blue)
 
 A full-stack web application for exploring, comparing, and visualizing your exported IMDb ratings.
