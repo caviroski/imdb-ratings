@@ -25,6 +25,19 @@ describe("UploadButton", () => {
     expect(clickSpy).toHaveBeenCalledTimes(1);
   });
 
+  test("does nothing when no file is selected", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<UploadButton onUploadSuccess={() => {}} />);
+
+    fireEvent.change(screen.getByTestId("file-input"), {
+      target: { files: [] },
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("snackbar")).not.toBeInTheDocument();
+  });
+
   test("shows a snackbar for an invalid file type", async () => {
     render(<UploadButton onUploadSuccess={() => {}} />);
     const fileInput = screen.getByTestId("file-input");

@@ -120,4 +120,14 @@ describe("SnackbarMessage", () => {
     const snackbarElement = screen.getByText(message).closest(".MuiSnackbar-root");
     expect(snackbarElement).toHaveClass(`MuiSnackbar-${severity}`);
   });
+
+  test("uses the default color and omits the close action for an unknown severity", () => {
+    const message = "This is a test message";
+
+    render(<SnackbarMessage open message={message} severity="unknown" />);
+
+    const content = screen.getByText(message).closest(".MuiSnackbarContent-root");
+    expect(content).toHaveStyle({ backgroundColor: "#143ceeff" });
+    expect(screen.queryByRole("button", { name: /close/i })).not.toBeInTheDocument();
+  });
 });
