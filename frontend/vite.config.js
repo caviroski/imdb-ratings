@@ -34,6 +34,11 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: './jest.setup.js',
+    coverage: {
+      reporter: ['text', 'json-summary'],
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/**/*.test.{js,jsx}', 'src/tests/**']
+    },
     server: {
         deps: {
             inline: ['@mui/x-data-grid']

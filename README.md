@@ -1,6 +1,7 @@
 # 🎬 IMDb Ratings Explorer
 
 <a href="https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml" target="_blank" rel="noopener noreferrer"><img src="https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml/badge.svg" alt="Unit Tests"></a>
+[![Frontend test coverage](coverage.svg)](https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml)
 <a href="https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml" target="_blank" rel="noopener noreferrer"><img src="https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml/badge.svg" alt="E2E Tests"></a>
 <a href="https://github.com/openjdk/jdk" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white" alt="Made with Java"></a>
 <a href="https://github.com/facebook/react" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=black" alt="Made with React"></a>
