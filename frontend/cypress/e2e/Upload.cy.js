@@ -1,6 +1,10 @@
 describe("Upload File", () => {
   afterEach(() => {
-    cy.request('POST', 'http://localhost:8080/api/imdb-ratings/stop-filling-missing-countries');
+    cy.intercept(
+      "POST",
+      "**/api/imdb-ratings/stop-filling-missing-countries",
+      "Stopped filling countries"
+    );
   });
 
   it("should load and show the heading", () => {
@@ -193,5 +197,18 @@ describe("Upload File", () => {
     cy.get("ul").find("li").each((item) => {
       cy.wrap(item).find('[data-testid^="delete-button-"]').should('exist');
     });
+  });
+
+  it("cancels file deletion without calling the delete API", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", ["25.09.2025"]);
+    cy.intercept("DELETE", "**/api/imdb-ratings/delete-by-file/**").as("deleteDate");
+
+    cy.visit("/");
+    cy.get('[data-testid="delete-button-25.09.2025"]').click();
+    cy.get('[role="dialog"]').should("be.visible");
+    cy.get("button").contains("Cancel").click();
+
+    cy.get('[role="dialog"]').should("not.exist");
+    cy.get('@deleteDate.all').should("have.length", 0);
   });
 });

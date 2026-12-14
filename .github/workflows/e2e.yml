@@ -6,11 +6,15 @@ on:
       - main
     paths:
       - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/e2e.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'backend/**'
+      - 'frontend/**'
+      - '.github/workflows/e2e.yml'
 
 jobs:
   e2e:

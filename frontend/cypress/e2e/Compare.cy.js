@@ -119,4 +119,5 @@ describe("Compare Dates", () => {
 
         cy.get('[data-testid="data-grid"]').contains('5,907').should('be.visible');
     });
+
 });

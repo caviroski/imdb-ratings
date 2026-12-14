@@ -1,0 +1,37 @@
+describe("Upload edge cases", () => {
+  beforeEach(() => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", ["25.09.2025"]);
+  });
+
+  it("cancels file deletion without calling the delete API", () => {
+    cy.intercept("DELETE", "**/api/imdb-ratings/delete-by-file/**").as("deleteDate");
+
+    cy.visit("/upload");
+    cy.get('[data-testid="delete-button-25.09.2025"]').click();
+    cy.get('[role="dialog"]').should("be.visible");
+    cy.get("button").contains("Cancel").click();
+
+    cy.get('[role="dialog"]').should("not.exist");
+    cy.get("@deleteDate.all").should("have.length", 0);
+  });
+
+  it("rejects a non-CSV file before upload", () => {
+    cy.visit("/upload");
+    cy.get('[data-testid="file-input"]').selectFile(
+      "cypress/fixtures/invalid-file.txt",
+      { force: true }
+    );
+
+    cy.contains("Please upload a valid CSV file.");
+  });
+
+  it("rejects a CSV with an invalid date in its filename", () => {
+    cy.visit("/upload");
+    cy.get('[data-testid="file-input"]').selectFile(
+      "cypress/fixtures/15.15.2025.csv",
+      { force: true }
+    );
+
+    cy.contains("Please upload file with valid date format dd.mm.yyyy.");
+  });
+});
