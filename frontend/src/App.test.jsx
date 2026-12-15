@@ -22,7 +22,7 @@ vi.mock('./pages/WorldMap', () => ({
   default: () => <div data-testid="world-map-route">World map route</div>
 }));
 
-test('renders navigation links', () => {
+test('renders navigation links and default route', async () => {
   render(
     <MemoryRouter>
       <App />
@@ -35,6 +35,7 @@ test('renders navigation links', () => {
   expect(screen.getByText(/Statistics/i)).toBeInTheDocument();
   expect(screen.getByText(/All Data/i)).toBeInTheDocument();
   expect(screen.getByText(/World Map/i)).toBeInTheDocument();
+  expect(await screen.findByTestId('upload-route')).toBeInTheDocument();
 });
 
 test.each([

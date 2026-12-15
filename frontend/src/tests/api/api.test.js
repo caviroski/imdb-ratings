@@ -49,6 +49,24 @@ describe('fetchDates', () => {
 
     await expect(fetchDates(vi.fn())).rejects.toBe(error);
   });
+
+  test('rejects when the server responds with an error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchDates(vi.fn())).rejects.toThrow('Failed to fetch dates');
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchDates(vi.fn())).rejects.toThrow('Failed to fetch dates');
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchDates(vi.fn())).rejects.toThrow('Failed to fetch dates');
+  });
 });
 
 describe('fetchRatingsByDate', () => {
@@ -68,6 +86,22 @@ describe('fetchRatingsByDate', () => {
 
   test('rejects when the server responds with an error', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchRatingsByDate(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch ratings by date'
+    );
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchRatingsByDate(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch ratings by date'
+    );
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
 
     await expect(fetchRatingsByDate(vi.fn(), '01.01.2024')).rejects.toThrow(
@@ -101,6 +135,30 @@ describe('fetchYearCount', () => {
     await expect(fetchYearCount(vi.fn(), vi.fn())).rejects.toThrow('API unavailable');
     expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/year-count?fromDate=`);
   });
+
+  test('rejects when the server responds with an error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchYearCount(vi.fn(), vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch year count'
+    );
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchYearCount(vi.fn(), vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch year count'
+    );
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchYearCount(vi.fn(), vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch year count'
+    );
+  });
 });
 
 describe('fetchCountryCounts', () => {
@@ -118,6 +176,25 @@ describe('fetchCountryCounts', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
 
     await expect(fetchCountryCounts()).rejects.toThrow('Failed to fetch country counts');
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchCountryCounts()).rejects.toThrow('Failed to fetch country counts');
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchCountryCounts()).rejects.toThrow('Failed to fetch country counts');
+  });
+
+  test('propagates request errors', async () => {
+    const error = new Error('API unavailable');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
+
+    await expect(fetchCountryCounts()).rejects.toBe(error);
   });
 });
 
@@ -139,6 +216,25 @@ describe('deleteFileByName', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
 
     await expect(deleteFileByName('01.01.2024.csv')).rejects.toThrow('Failed to delete');
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(deleteFileByName('01.01.2024.csv')).rejects.toThrow('Failed to delete');
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(deleteFileByName('01.01.2024.csv')).rejects.toThrow('Failed to delete');
+  });
+
+  test('propagates request errors', async () => {
+    const error = new Error('API unavailable');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
+
+    await expect(deleteFileByName('01.01.2024.csv')).rejects.toBe(error);
   });
 });
 
@@ -166,6 +262,30 @@ describe('fetchComparison', () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/compare?from=from&to=to&search=`);
   });
+
+  test('rejects when the server responds with an error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchComparison('from', 'to', 'search', vi.fn())).rejects.toThrow(
+      'Failed to fetch comparison'
+    );
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchComparison('from', 'to', 'search', vi.fn())).rejects.toThrow(
+      'Failed to fetch comparison'
+    );
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchComparison('from', 'to', 'search', vi.fn())).rejects.toThrow(
+      'Failed to fetch comparison'
+    );
+  });
 });
 
 describe('fetchGenreStats', () => {
@@ -190,6 +310,44 @@ describe('fetchGenreStats', () => {
 
     await expect(fetchGenreStats(vi.fn(), '')).rejects.toThrow('Failed to fetch genre stats');
     expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/genre-stats`);
+  });
+
+  test('rejects when the server responds with an error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchGenreStats(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch genre stats'
+    );
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchGenreStats(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch genre stats'
+    );
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchGenreStats(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch genre stats'
+    );
+  });
+
+  test('propagates request errors', async () => {
+    const error = new Error('API unavailable');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
+
+    await expect(fetchGenreStats(vi.fn(), '01.01.2024')).rejects.toBe(error);
+  });
+
+  test('propagates request errors when cutoff date is empty', async () => {
+    const error = new Error('API unavailable');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
+
+    await expect(fetchGenreStats(vi.fn(), '')).rejects.toBe(error);
   });
 });
 
@@ -218,6 +376,30 @@ describe('fetchTitleTypeCounts', () => {
     );
     expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/title-type-count`);
   });
+
+  test('rejects when the server responds with an error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchTitleTypeCounts(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch title type counts'
+    );
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchTitleTypeCounts(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch title type counts'
+    );
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchTitleTypeCounts(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'Failed to fetch title type counts'
+    );
+  });
 });
 
 describe('fetchYearlyAverage', () => {
@@ -238,6 +420,44 @@ describe('fetchYearlyAverage', () => {
 
     await expect(fetchYearlyAverage(vi.fn(), '01.01.2024')).rejects.toThrow(
       'HTTP error! status: 503'
+    );
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(fetchYearlyAverage(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'HTTP error! status: 500'
+    );
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchYearlyAverage(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'HTTP error! status: undefined'
+    );
+  });
+
+  test('propagates request errors', async () => {
+    const error = new Error('API unavailable');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
+
+    await expect(fetchYearlyAverage(vi.fn(), '01.01.2024')).rejects.toBe(error);
+  });
+
+  test('propagates request errors when cutoff date is empty', async () => {
+    const error = new Error('API unavailable');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
+
+    await expect(fetchYearlyAverage(vi.fn(), '')).rejects.toBe(error);
+  });
+
+  test('rejects when the server responds with an error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(fetchYearlyAverage(vi.fn(), '01.01.2024')).rejects.toThrow(
+      'HTTP error! status: undefined'
     );
   });
 });
@@ -283,6 +503,7 @@ describe('fillCountries', () => {
 describe('stopFillCountries', () => {
   test('stops the fill request and returns the server response', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
       text: vi.fn().mockResolvedValue('Stopped')
     });
     vi.stubGlobal('fetch', fetchMock);
@@ -299,5 +520,23 @@ describe('stopFillCountries', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(error));
 
     await expect(stopFillCountries()).rejects.toBe(error);
+  });
+
+  test('rejects when the server responds with an error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 503 }));
+
+    await expect(stopFillCountries()).rejects.toThrow('Request failed with status code 503');
+  });
+
+  test('rejects when the server response is not ok', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(stopFillCountries()).rejects.toThrow('Request failed with status code 500');
+  });
+
+  test('rejects when the server response is not ok and has no status', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }));
+
+    await expect(stopFillCountries()).rejects.toThrow('Request failed with status code undefined');
   });
 });
