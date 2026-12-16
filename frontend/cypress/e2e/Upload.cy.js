@@ -211,4 +211,20 @@ describe("Upload File", () => {
     cy.get('[role="dialog"]').should("not.exist");
     cy.get('@deleteDate.all').should("have.length", 0);
   });
+
+  it("shows error message on failed delete date", () => {
+    cy.intercept("DELETE", "http://localhost:8080/api/imdb-ratings/delete-by-file/25.09.2025", {
+      statusCode: 500,
+      body: {},
+    }).as("deleteDateFail");
+
+    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
+    cy.visit("/");
+    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+
+    cy.get('[data-testid="delete-button-25.09.2025"]').click();
+    cy.get("button").contains("Agree").click();
+    cy.wait("@deleteDateFail").its("response.statusCode").should("eq", 500);
+    cy.contains("Failed to delete entry.");
+  });
 });
