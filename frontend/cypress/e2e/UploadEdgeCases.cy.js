@@ -34,4 +34,20 @@ describe("Upload edge cases", () => {
 
     cy.contains("Please upload file with valid date format dd.mm.yyyy.");
   });
+
+  it("rejects a CSV with a valid date but invalid content", () => {
+    cy.intercept("POST", "**/api/imdb-ratings/upload", {
+      statusCode: 400,
+      body: {},
+    }).as("fileUpload");
+
+    cy.visit("/upload");
+    cy.get('[data-testid="file-input"]').selectFile(
+      "cypress/fixtures/09.10.2025.csv",
+      { force: true }
+    );
+
+    cy.wait("@fileUpload").its("response.statusCode").should("eq", 400);
+    cy.contains("Upload failed.");
+  });
 });
