@@ -15,12 +15,28 @@ export default function YearWatch() {
 
   useEffect(() => {
     const loadDates = async () => {
+      let loadedDates = [];
+
       try {
-        await fetchDates(setDate);
-        await fetchYearCount(setDataset, setTotal, '');
-      } catch (err) {
-        setSnack({ open: true, message: 'Get files dates - ' + err.message, color: '#e84118' });
+        await fetchDates((dates) => {
+          loadedDates = dates;
+          setDate(dates);
+        });
+      } catch {
+        setSnack({ open: true, message: 'Failed to load available dates.', color: '#e84118' });
         setDate([]);
+        return;
+      }
+
+      if (loadedDates.length === 0) {
+        setSnack({ open: true, message: 'No available dates found.', color: '#e84118' });
+        return;
+      }
+
+      try {
+        await fetchYearCount(setDataset, setTotal, '');
+      } catch {
+        setSnack({ open: true, message: 'Failed to load year statistics.', color: '#e84118' });
       }
     };
     loadDates();
@@ -54,8 +70,8 @@ export default function YearWatch() {
 
     try {
       await fetchYearCount(setDataset, setTotal, selectedDate);
-    } catch (err) {
-      setSnack({ open: true, message: 'Fetch year count - ' + err.message, color: '#e84118' });
+    } catch {
+      setSnack({ open: true, message: 'Failed to load year statistics.', color: '#e84118' });
       setDataset([]);
       setTotal(0);
     }

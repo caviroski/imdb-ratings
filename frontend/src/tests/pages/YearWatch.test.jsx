@@ -91,9 +91,7 @@ describe("YearWatch", () => {
 
     render(<YearWatch />);
 
-    expect(
-      await screen.findByText(/Get files dates - Failed to fetch dates/)
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Failed to load available dates.")).toBeInTheDocument();
   });
 
   test("shows a snackbar when loading year counts fails", async () => {
@@ -104,9 +102,16 @@ describe("YearWatch", () => {
 
     render(<YearWatch />);
 
-    expect(
-      await screen.findByText(/Failed to fetch year count/)
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Failed to load year statistics.")).toBeInTheDocument();
+  });
+
+  test("shows a message and skips loading year counts when no dates are available", async () => {
+    fetchDates.mockImplementationOnce((setDates) => setDates([]));
+
+    render(<YearWatch />);
+
+    expect(await screen.findByText("No available dates found.")).toBeInTheDocument();
+    expect(fetchYearCount).not.toHaveBeenCalled();
   });
 
   test("shows a snackbar when an unlisted date is selected", async () => {
@@ -156,9 +161,7 @@ describe("YearWatch", () => {
       target: { value: "01.01.2010" },
     });
 
-    expect(
-      await screen.findByText(/Fetch year count - Failed to fetch year count after date selection/)
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Failed to load year statistics.")).toBeInTheDocument();
   });
 
   test("updates the chart and total when a valid date is selected", async () => {
