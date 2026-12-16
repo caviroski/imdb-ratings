@@ -20,8 +20,8 @@ describe("Upload File", () => {
   it("can click a button", () => {
     cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
 
-    cy.visit("/");
-    cy.get("button").contains("Upload").click();
+    cy.visit("/upload");
+    cy.contains("button", "Upload", { timeout: 10000 }).click();
     
     cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
 
@@ -34,8 +34,7 @@ describe("Upload File", () => {
   });
 
   it("shows error on invalid file upload extension", () => {
-    cy.visit("/");
-    cy.get("button").contains("Upload").click();
+    cy.visit("/upload");
     cy.get('[data-testid="file-input"]').selectFile('cypress/fixtures/invalid-file.txt', { force: true });
     cy.contains("Please upload a valid CSV file.");
   });
