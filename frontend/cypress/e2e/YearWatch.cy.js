@@ -35,4 +35,62 @@ describe("Year Watch", () => {
     cy.wait("@emptyYearCount");
     cy.contains("Total watched: 0 items").should("be.visible");
   });
+
+  it("handles a failed year count request", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/year-count*", {
+      statusCode: 500,
+      body: {},
+    }).as("failedYearCount");
+
+    cy.visit("/year");
+    cy.wait("@failedYearCount").its("response.statusCode").should("eq", 500);
+    cy.contains("Failed to load year statistics.").should("be.visible");
+  });
+
+  it("handles a failed file names request", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", {
+      statusCode: 500,
+      body: {},
+    }).as("failedFileNames");
+
+    cy.visit("/year");
+    cy.wait("@failedFileNames").its("response.statusCode").should("eq", 500);
+    cy.contains("Failed to load available dates.").should("be.visible");
+  });
+
+  it("handles an empty file names dataset", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", []).as("emptyFileNames");
+
+    cy.visit("/year");
+    cy.wait("@emptyFileNames");
+    cy.contains("No available dates found.").should("be.visible");
+  });
+
+  it("handles a failed year count request after selecting a date", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/year-count*", {
+      statusCode: 500,
+      body: {},
+    }).as("failedYearCountAfterSelect");
+
+    cy.visit("/year");
+    cy.get('[role="combobox"]').click();
+    cy.contains('[role="option"]', "25.09.2025").click();
+    
+    cy.wait("@failedYearCountAfterSelect").its("response.statusCode").should("eq", 500);
+    cy.contains("Failed to load year statistics.").should("be.visible");
+  });
+
+  it("handles an empty year dataset after selecting a date", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/year-count*", {
+      totalItems: 0,
+      years: [],
+    }).as("emptyYearCountAfterSelect");
+
+    cy.visit("/year");
+    cy.get('[role="combobox"]').click();
+    cy.contains('[role="option"]', "25.09.2025").click();
+
+    cy.wait("@emptyYearCountAfterSelect");
+    cy.contains("Total watched: 0 items").should("be.visible");
+  });
 });
