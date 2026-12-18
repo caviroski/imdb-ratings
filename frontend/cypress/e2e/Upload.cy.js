@@ -1,10 +1,21 @@
 describe("Upload File", () => {
-  afterEach(() => {
-    cy.intercept(
-      "POST",
-      "**/api/imdb-ratings/stop-filling-missing-countries",
-      "Stopped filling countries"
-    );
+  const fileNames = [
+    "14.05.2025",
+    "28.07.2025",
+    "06.08.2025",
+    "14.08.2025",
+    "25.08.2025",
+    "09.09.2025",
+    "25.09.2025",
+    "17.12.2025",
+    "15.01.2026",
+    "05.02.2026",
+    "26.03.2026",
+    "18.10.2026",
+  ];
+
+  beforeEach(() => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", fileNames).as("fileNames");
   });
 
   it("should load and show the heading", () => {
@@ -18,12 +29,15 @@ describe("Upload File", () => {
   });
 
   it("can click a button", () => {
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
+    cy.intercept("POST", "**/api/imdb-ratings/upload", {
+      statusCode: 200,
+      body: "Upload complete",
+    });
 
     cy.visit("/upload");
     cy.contains("button", "Upload", { timeout: 10000 }).click();
     
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get('[data-testid="file-input"]').selectFile('cypress/fixtures/09.10.2025.csv', { force: true });
 
@@ -47,7 +61,10 @@ describe("Upload File", () => {
   });
 
   it("shows success message on valid file upload", () => {
-    cy.intercept("POST", "http://localhost:8080/api/imdb-ratings/upload").as("fileUpload");
+    cy.intercept("POST", "**/api/imdb-ratings/upload", {
+      statusCode: 200,
+      body: "Upload complete",
+    }).as("fileUpload");
     cy.visit("/");
     cy.get("button").contains("Upload").click();
     cy.get('[data-testid="file-input"]').selectFile('cypress/fixtures/09.10.2025.csv', { force: true });
@@ -97,9 +114,8 @@ describe("Upload File", () => {
   });
 
   it("ul list should have 12 li elements", () => {
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get("ul")
       .should('be.visible')
@@ -115,9 +131,8 @@ describe("Upload File", () => {
       headers: { "Content-Type": "text/plain" }
     }).as("deleteDate");
 
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get('[data-testid="delete-button-25.09.2025"]').click();
     cy.get("button").contains("Agree").click();
@@ -131,9 +146,8 @@ describe("Upload File", () => {
       body: {},
     }).as("deleteDateFail");
 
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get('[data-testid="delete-button-25.09.2025"]').click();
     cy.get("button").contains("Agree").click();
@@ -148,9 +162,8 @@ describe("Upload File", () => {
       headers: { "Content-Type": "text/plain" }
     }).as("stopFillCountries");
 
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get("button").contains("Fill Missing Countries").click();
     cy.get("button").contains("Stop filling countries").click();
@@ -165,9 +178,8 @@ describe("Upload File", () => {
       headers: { "Content-Type": "text/plain" }
     }).as("stopFillCountriesFail");
 
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get("button").contains("Fill Missing Countries").click();
     cy.get("button").contains("Stop filling countries").click();
@@ -176,22 +188,18 @@ describe("Upload File", () => {
   });
 
   it("dates of upload files are shown in descending order", () => {
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
-    cy.wait("@getFileNames");
-    const expectedDates = ["14.05.2025", "28.07.2025", "06.08.2025", "14.08.2025", "25.08.2025", "09.09.2025", "25.09.2025", "17.12.2025", "15.01.2026", "05.02.2026", "26.03.2026", "18.10.2026"];
+    const expectedDates = fileNames;
     cy.get("ul").find("li").should("have.length", expectedDates.length).each((item, index) => {
       cy.wrap(item).should("contain.text", expectedDates[index]);
     });
   });
 
   it("every li element has a delete button", () => {
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get("ul").find("li").each((item) => {
       cy.wrap(item).find('[data-testid^="delete-button-"]').should('exist');
@@ -217,9 +225,8 @@ describe("Upload File", () => {
       body: {},
     }).as("deleteDateFail");
 
-    cy.intercept("GET", "http://localhost:8080/api/imdb-ratings/file-names").as("getFileNames");
     cy.visit("/");
-    cy.wait("@getFileNames").its("response.statusCode").should("eq", 200);
+    cy.wait("@fileNames").its("response.statusCode").should("eq", 200);
 
     cy.get('[data-testid="delete-button-25.09.2025"]').click();
     cy.get("button").contains("Agree").click();
