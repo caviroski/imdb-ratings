@@ -54,6 +54,7 @@ const UploadButton = ({ onUploadSuccess }) => {
         }),
         timeoutPromise
       ]).then((res) => {
+        if (res.status === 409) throw new Error('Duplicate file upload.');
         if (!res.ok) throw new Error('Upload failed');
         return res.text();
       }).then((data) => {
@@ -62,7 +63,10 @@ const UploadButton = ({ onUploadSuccess }) => {
         onUploadSuccess && onUploadSuccess();
       }).catch((err) => {
         window.clearTimeout(timeoutId);
-        setSnack({ open: true, message: 'Upload failed.', color: '#e74c3c' });
+        const message = err.message === 'Duplicate file upload.'
+          ? err.message
+          : 'Upload failed.';
+        setSnack({ open: true, message, color: '#e74c3c' });
       });
     }
   };

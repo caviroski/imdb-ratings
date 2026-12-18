@@ -94,7 +94,7 @@ describe("Upload edge cases", () => {
       { force: true }
     );
 
-    cy.wait("@fileUpload").its("response.statusCode").should("eq", 500);
+    cy.wait("@fileUpload").should("have.property", "error");
     cy.contains("Upload failed.");
   });
 });

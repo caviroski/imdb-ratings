@@ -1,3 +1,11 @@
+const interceptCountryCountsJson = (data) => {
+  cy.intercept("GET", "**/api/imdb-ratings/country-counts", {
+    statusCode: 200,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(data),
+  });
+};
+
 describe("World Map", () => {
   it("renders country counts on the choropleth map", () => {
     cy.intercept("GET", "**/api/imdb-ratings/country-counts", [
@@ -42,14 +50,16 @@ describe("World Map", () => {
   });
 
   it("renders a usable empty map when country data is null", () => {
-    cy.intercept("GET", "**/api/imdb-ratings/country-counts", null);
+    interceptCountryCountsJson(null);
     cy.visit("/world-map");
     cy.get('[data-testid="world-map"]').should("be.visible");
     cy.get('[data-testid="world-map"] svg').should("exist");
   });
 
   it("renders a usable empty map when country data is undefined", () => {
-    cy.intercept("GET", "**/api/imdb-ratings/country-counts", undefined);
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", {
+      statusCode: 204,
+    });
     cy.visit("/world-map");
     cy.get('[data-testid="world-map"]').should("be.visible");
     cy.get('[data-testid="world-map"] svg').should("exist");
@@ -77,21 +87,21 @@ describe("World Map", () => {
   });
 
   it("renders a usable empty map when country data is an empty number", () => {
-    cy.intercept("GET", "**/api/imdb-ratings/country-counts", 0);
+    interceptCountryCountsJson(0);
     cy.visit("/world-map");
     cy.get('[data-testid="world-map"]').should("be.visible");
     cy.get('[data-testid="world-map"] svg').should("exist");
   });
 
   it("renders a usable empty map when country data is an empty boolean", () => {
-    cy.intercept("GET", "**/api/imdb-ratings/country-counts", false);
+    interceptCountryCountsJson(false);
     cy.visit("/world-map");
     cy.get('[data-testid="world-map"]').should("be.visible");
     cy.get('[data-testid="world-map"] svg').should("exist");
   });
 
   it("renders a usable empty map when country data is an empty null", () => {
-    cy.intercept("GET", "**/api/imdb-ratings/country-counts", null);
+    interceptCountryCountsJson(null);
     cy.visit("/world-map");
     cy.get('[data-testid="world-map"]').should("be.visible");
     cy.get('[data-testid="world-map"] svg').should("exist");
