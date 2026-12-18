@@ -14,19 +14,22 @@ function App() {
       <nav
         style={{
           width: '100%',
-          height: '60px',
+          minHeight: '60px',
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'center',
           alignItems: 'center',
           backgroundColor: '#f5f5f5',
-          gap: '1rem',
+          boxSizing: 'border-box',
+          padding: '0.5rem',
+          gap: '0.5rem 1rem',
         }}
       >
-        <Link to="/upload">Upload File</Link> | 
-        <Link to="/compare">Compare Dates</Link> | 
-        <Link to="/year">Year Watch</Link> | 
-        <Link to="/rating-statistics">Statistics</Link> |
-        <Link to="/all-data">All Data</Link> |
+        <Link to="/upload">Upload File</Link>
+        <Link to="/compare">Compare Dates</Link>
+        <Link to="/year">Year Watch</Link>
+        <Link to="/rating-statistics">Statistics</Link>
+        <Link to="/all-data">All Data</Link>
         <Link to="/world-map">World Map</Link>
       </nav>
 
