@@ -140,12 +140,12 @@ describe('Statistics component', () => {
     await userEvent.click(within(combobox).getByRole('combobox'));
     await userEvent.click(screen.getByText('01.01.2010'));
     await waitFor(() =>
-      expect(screen.getByText(/Fetch title type - Failed to fetch title type counts data/i)).toBeInTheDocument()
+      expect(screen.getByText(/Fetch title type counts - Failed to fetch title type counts data/i)).toBeInTheDocument()
     );
 
     await userEvent.click(screen.getByRole('button', { name: /close/i }));
     await waitFor(() =>
-      expect(screen.queryByText(/Fetch title type - Failed to fetch title type counts data/i))
+      expect(screen.queryByText(/Fetch title type counts - Failed to fetch title type counts data/i))
         .not.toBeInTheDocument()
     );
   });
