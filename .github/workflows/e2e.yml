@@ -188,7 +188,7 @@ jobs:
 
           # --- Run Cypress tests ---
           Write-Host "--- Running Cypress ---"
-          npx cypress run --config baseUrl=http://localhost:3000
+          npx cypress run --browser chrome --config baseUrl=http://localhost:3000
 
           # --- Cleanup ---
           Write-Host "--- Killing backend and frontend processes ---"
