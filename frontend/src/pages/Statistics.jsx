@@ -55,26 +55,31 @@ export default function Statistics() {
   const pickDate = async (event) => {
     const selectedDate = event.target.value;
     setSelectedDate(selectedDate);
+    const errors = [];
 
     try {
       await fetchYearlyAverage(setYearRows, selectedDate);
     } catch (err) {
-      setSnack({ open: true, message: 'Fetch yearly avarage - ' + err.message, color: '#e84118' });
+      errors.push('Fetch yearly avarage - ' + err.message);
       setYearRows([]);
     }
 
     try {
       await fetchTitleTypeCounts(setTitleTypeRows, selectedDate);
     } catch (err) {
-      setSnack({ open: true, message: 'Fetch title type - ' + err.message, color: '#e84118' });
+      errors.push('Fetch title type counts - ' + err.message);
       setTitleTypeRows([]);
     }
 
     try {
       await fetchGenreStats(setGenreRows, selectedDate);
     } catch (err) {
-      setSnack({ open: true, message: 'Fetch genre stats - ' + err.message, color: '#e84118' });
+      errors.push('Fetch genre stats - ' + err.message);
       setGenreRows([]);
+    }
+
+    if (errors.length > 0) {
+      setSnack({ open: true, message: errors.join(' | '), color: '#e84118' });
     }
   };
 
