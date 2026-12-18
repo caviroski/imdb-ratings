@@ -44,4 +44,58 @@ describe("Statistics", () => {
 
     cy.contains("Fetch yearly avarage").should("be.visible");
   });
+
+  it("shows an error if title type counts data fails", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/yearly-average*", []);
+    cy.intercept("GET", "**/api/imdb-ratings/title-type-count*", {
+      statusCode: 500,
+      body: { message: "failure" },
+    });
+    cy.intercept("GET", "**/api/imdb-ratings/genre-stats*", []);
+
+    cy.visit("/rating-statistics");
+    cy.get('[aria-labelledby="select-label"][role="combobox"]').click();
+    cy.contains('[role="option"]', "25.09.2025").click();
+
+    cy.contains("Fetch title type counts").should("be.visible");
+  });
+
+  it("shows an error if genre stats data fails", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/yearly-average*", []);
+    cy.intercept("GET", "**/api/imdb-ratings/title-type-count*", []);
+    cy.intercept("GET", "**/api/imdb-ratings/genre-stats*", {
+      statusCode: 500,
+      body: { message: "failure" },
+    });
+
+    cy.visit("/rating-statistics");
+    cy.get('[aria-labelledby="select-label"][role="combobox"]').click();
+    cy.contains('[role="option"]', "25.09.2025").click();
+
+    cy.contains("Fetch genre stats").should("be.visible");
+  });
+
+  it("shows an error if all three statistics grids fail", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/yearly-average*", {
+      statusCode: 500,
+      body: { message: "failure" },
+    });
+    cy.intercept("GET", "**/api/imdb-ratings/title-type-count*", {
+      statusCode: 500,
+      body: { message: "failure" },
+    });
+    cy.intercept("GET", "**/api/imdb-ratings/genre-stats*", {
+      statusCode: 500,
+      body: { message: "failure" },
+    });
+
+    cy.visit("/rating-statistics");
+
+    cy.get('[aria-labelledby="select-label"][role="combobox"]').click();
+    cy.contains('[role="option"]', "25.09.2025").click();
+
+    cy.contains("Fetch yearly avarage").should("be.visible");
+    cy.contains("Fetch title type counts").should("be.visible");
+    cy.contains("Fetch genre stats").should("be.visible");
+  });
 });

@@ -100,4 +100,13 @@ describe("Responsive routes", () => {
     cy.get("nav").should("be.visible");
     cy.contains("a", "Upload File").should("be.visible");
   });
+
+  it("loads navigation without a redirect loop on an unknown route with a small mobile viewport", () => {
+    cy.viewport(320, 568);
+    cy.visit("/not-a-real-page");
+
+    cy.location("pathname").should("eq", "/not-a-real-page");
+    cy.get("nav").should("be.visible");
+    cy.contains("a", "Upload File").should("be.visible");
+  });
 });

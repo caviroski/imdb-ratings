@@ -50,4 +50,51 @@ describe("Upload edge cases", () => {
     cy.wait("@fileUpload").its("response.statusCode").should("eq", 400);
     cy.contains("Upload failed.");
   });
+
+  it("rejects a CSV with a valid date but duplicate content", () => {
+    cy.intercept("POST", "**/api/imdb-ratings/upload", {
+      statusCode: 409,
+      body: {},
+    }).as("fileUpload");
+
+    cy.visit("/upload");
+    cy.get('[data-testid="file-input"]').selectFile(
+      "cypress/fixtures/09.10.2025.csv",
+      { force: true }
+    );
+
+    cy.wait("@fileUpload").its("response.statusCode").should("eq", 409);
+    cy.contains("Duplicate file upload.");
+  });
+
+  it("rejects a CSV with a valid date but server error", () => {
+    cy.intercept("POST", "**/api/imdb-ratings/upload", {
+      statusCode: 500,
+      body: {},
+    }).as("fileUpload");
+
+    cy.visit("/upload");
+    cy.get('[data-testid="file-input"]').selectFile(
+      "cypress/fixtures/09.10.2025.csv",
+      { force: true }
+    );
+
+    cy.wait("@fileUpload").its("response.statusCode").should("eq", 500);
+    cy.contains("Upload failed.");
+  });
+
+  it("rejects a CSV with a valid date but network error", () => {
+    cy.intercept("POST", "**/api/imdb-ratings/upload", {
+      forceNetworkError: true,
+    }).as("fileUpload");
+
+    cy.visit("/upload");
+    cy.get('[data-testid="file-input"]').selectFile(
+      "cypress/fixtures/09.10.2025.csv",
+      { force: true }
+    );
+
+    cy.wait("@fileUpload").its("response.statusCode").should("eq", 500);
+    cy.contains("Upload failed.");
+  });
 });

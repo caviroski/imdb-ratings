@@ -93,4 +93,18 @@ describe("Year Watch", () => {
     cy.wait("@emptyYearCountAfterSelect");
     cy.contains("Total watched: 0 items").should("be.visible");
   });
+
+  it("handles a failed file names request after selecting a date", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", {
+      statusCode: 500,
+      body: {},
+    }).as("failedFileNamesAfterSelect");
+
+    cy.visit("/year");
+
+    cy.get('[role="combobox"]').click();
+    cy.contains('[role="option"]', "25.09.2025").click();
+    cy.wait("@failedFileNamesAfterSelect").its("response.statusCode").should("eq", 500);
+    cy.contains("Failed to load available dates.").should("be.visible");
+  });
 });

@@ -32,4 +32,75 @@ describe("World Map", () => {
     cy.get('[data-testid="world-map"]').should("be.visible");
     cy.get('[data-testid="world-map"] svg').should("exist");
   });
+
+  it("renders a usable empty map when country data is empty", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", []);
+
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is null", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", null);
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is undefined", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", undefined);
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is an empty object", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", {});
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is an empty array", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", []);
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is an empty string", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", "");
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is an empty number", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", 0);
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is an empty boolean", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", false);
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is an empty null", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", null);
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
+  it("renders a usable empty map when country data is an empty undefined", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", undefined);
+    cy.visit("/world-map");
+    cy.get('[data-testid="world-map"]').should("be.visible");
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
 });
