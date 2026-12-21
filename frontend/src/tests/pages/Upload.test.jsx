@@ -1,4 +1,4 @@
-import { render, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
+import { act, render, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import Upload from '../../pages/Upload';
@@ -45,7 +45,11 @@ describe("Upload page", () => {
   test("fill countries button works", async () => {
     const mockDates = ["01.01.2010", "02.02.2020"];
     fetchDates.mockImplementationOnce((setDates) => setDates(mockDates));
-    fillCountries.mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    let resolveFill;
+    const fillPromise = new Promise((resolve) => {
+      resolveFill = resolve;
+    });
+    fillCountries.mockReturnValue(fillPromise);
     stopFillCountries.mockResolvedValue();
 
     render(<Upload />);
@@ -67,6 +71,10 @@ describe("Upload page", () => {
       expect(fillButton).toBeEnabled();
       expect(fillButton).toHaveTextContent("Fill Missing Countries");
       expect(stopFillCountries).toHaveBeenCalledTimes(1);
+    });
+    await act(async () => {
+      resolveFill();
+      await fillPromise;
     });
   });
 
