@@ -113,6 +113,8 @@ jobs:
 
       - name: Build backend
         working-directory: backend
+        env:
+          MAVEN_OPTS: '--enable-native-access=ALL-UNNAMED'
         run: .\mvnw.cmd clean package -DskipTests
 
       - name: Verify JAR file
@@ -129,6 +131,7 @@ jobs:
           SPRING_PROFILES_ACTIVE: test
           CYPRESS_DEBUG: true
           DEBUG: cypress:server,cypress:launcher,cypress:cli
+          MAVEN_OPTS: '--enable-native-access=ALL-UNNAMED'
         run: |
           # --- Backend: build ---
           Write-Host "--- Building backend ---"
