@@ -2,6 +2,7 @@ package com.example.imdb_backend.service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.stereotype.Service;
 
@@ -14,7 +15,7 @@ public class CountryFillService {
     private final ImdbRatingRepository ratingRepository;
     private final WikidataService wikidataService;
 
-    private volatile boolean stopRequested = false;
+    private final AtomicBoolean stopRequested = new AtomicBoolean();
 
     public CountryFillService(ImdbRatingRepository ratingRepository, WikidataService wikidataService) {
         this.ratingRepository = ratingRepository;
@@ -22,39 +23,46 @@ public class CountryFillService {
     }
 
     public void fillMissingCountries() {
-        List<ImdbRating> missing = ratingRepository.findByCountryOfOriginIsNull();
-        stopRequested = false;
+        if (stopRequested.getAndSet(false)) {
+            return;
+        }
 
-        for (ImdbRating movie : missing) {
-            if (stopRequested) {
-                System.out.println("Stopping batch update early...");
-                break;
-            }
+        try {
+            List<ImdbRating> missing = ratingRepository.findByCountryOfOriginIsNull();
 
-            try {
-                Optional<String> countryOpt = wikidataService.getCountryFromWeb(movie.getTitle(), movie.getYear());
-
-                if (countryOpt.isPresent()) {
-                    movie.setCountryOfOrigin(countryOpt.get());
-                    // ✅ Save each movie individually (committed immediately)
-                    ratingRepository.saveAndFlush(movie);
-                    System.out.printf("Updated %s (%d) --- %s%n", movie.getTitle(), movie.getYear(), countryOpt.get());
-                } else {
-                    System.out.printf("No country found for %s (%d)%n", movie.getTitle(), movie.getYear());
+            for (ImdbRating movie : missing) {
+                if (stopRequested.get()) {
+                    System.out.println("Stopping batch update early...");
+                    break;
                 }
 
-                // ⏳ Add delay of 1 second before next request
-                Thread.sleep(1000);
+                try {
+                    Optional<String> countryOpt = wikidataService
+                            .getCountryFromWeb(movie.getTitle(), movie.getYear())
+                            .filter(country -> !country.isBlank());
 
-            } catch (Exception e) {
-                System.err.printf("❌ Error updating %s (%d): %s%n",
-                    movie.getTitle(), movie.getYear(), e.getMessage());
+                    if (countryOpt.isPresent()) {
+                        String country = countryOpt.get();
+                        movie.setCountryOfOrigin(country);
+                        ratingRepository.saveAndFlush(movie);
+                        System.out.printf("Updated %s (%d) --- %s%n", movie.getTitle(), movie.getYear(), country);
+                    } else {
+                        System.out.printf("No country found for %s (%d)%n", movie.getTitle(), movie.getYear());
+                    }
+
+                    Thread.sleep(1000);
+                } catch (Exception e) {
+                    System.err.printf("❌ Error updating %s (%d): %s%n",
+                        movie.getTitle(), movie.getYear(), e.getMessage());
+                }
             }
+        } finally {
+            stopRequested.set(false);
         }
     }
 
     public void requestStop() {
-        stopRequested = true;
+        stopRequested.set(true);
     }
 }
 

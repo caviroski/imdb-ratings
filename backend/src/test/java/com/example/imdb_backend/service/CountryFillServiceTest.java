@@ -2,6 +2,9 @@ package com.example.imdb_backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -70,9 +73,9 @@ class CountryFillServiceTest {
 
         countryFillService.fillMissingCountries();
 
-        verify(ratingRepository, never()).saveAndFlush(org.mockito.ArgumentMatchers.any(ImdbRating.class));
+        verify(ratingRepository, never()).saveAndFlush(any(ImdbRating.class));
         verify(wikidataService, never())
-                .getCountryFromWeb(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt());
+                .getCountryFromWeb(anyString(), anyInt());
     }
 
     @Test
@@ -99,16 +102,17 @@ class CountryFillServiceTest {
         movie2.setTitle("Movie 2");
         movie2.setYear(2001);
         when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of(movie1, movie2));
-        when(wikidataService.getCountryFromWeb("Movie 1", 2000)).thenReturn(Optional.of("Country 1"));
-        when(wikidataService.getCountryFromWeb("Movie 2", 2001)).thenReturn(Optional.of("Country 2"));
-
-        countryFillService.requestStop();
+        when(wikidataService.getCountryFromWeb("Movie 1", 2000)).thenAnswer(invocation -> {
+            countryFillService.requestStop();
+            return Optional.of("Country 1");
+        });
         countryFillService.fillMissingCountries();
 
         assertEquals("Country 1", movie1.getCountryOfOrigin());
         assertNull(movie2.getCountryOfOrigin());
         verify(ratingRepository).saveAndFlush(movie1);
         verify(ratingRepository, never()).saveAndFlush(movie2);
+        verify(wikidataService, never()).getCountryFromWeb("Movie 2", 2001);
     }
 
     @Test
@@ -118,7 +122,7 @@ class CountryFillServiceTest {
 
         verify(ratingRepository, never()).findByCountryOfOriginIsNull();
         verify(wikidataService, never())
-                .getCountryFromWeb(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyInt());
+                .getCountryFromWeb(anyString(), anyInt());
     }
 
     @Test
@@ -129,11 +133,15 @@ class CountryFillServiceTest {
         ImdbRating movie2 = new ImdbRating();
         movie2.setTitle("Movie 2");
         movie2.setYear(2001);
-        when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of(movie1, movie2));
-        when(wikidataService.getCountryFromWeb("Movie 1", 2000)).thenReturn(Optional.of("Country 1"));
+        when(ratingRepository.findByCountryOfOriginIsNull())
+                .thenReturn(List.of(movie1, movie2))
+                .thenReturn(List.of(movie2));
+        when(wikidataService.getCountryFromWeb("Movie 1", 2000)).thenAnswer(invocation -> {
+            countryFillService.requestStop();
+            return Optional.of("Country 1");
+        });
         when(wikidataService.getCountryFromWeb("Movie 2", 2001)).thenReturn(Optional.of("Country 2"));
 
-        countryFillService.requestStop();
         countryFillService.fillMissingCountries();
 
         assertEquals("Country 1", movie1.getCountryOfOrigin());
@@ -149,21 +157,7 @@ class CountryFillServiceTest {
     }
 
     @Test
-    void handlesNullCountryValues() {
-        ImdbRating movie = new ImdbRating();
-        movie.setTitle("Null Country Movie");
-        movie.setYear(2022);
-        when(ratingRepository.findByCountryOfOriginIsNull()).thenReturn(List.of(movie));
-        when(wikidataService.getCountryFromWeb("Null Country Movie", 2022)).thenReturn(Optional.ofNullable(null));
-
-        countryFillService.fillMissingCountries();
-
-        assertNull(movie.getCountryOfOrigin());
-        verify(ratingRepository, never()).saveAndFlush(movie);
-    }
-
-    @Test
-    void handlesEmptyCountryValues() {
+    void doesNotSaveEmptyCountryValues() {
         ImdbRating movie = new ImdbRating();
         movie.setTitle("Empty Country Movie");
         movie.setYear(2023);
@@ -172,12 +166,12 @@ class CountryFillServiceTest {
 
         countryFillService.fillMissingCountries();
 
-        assertEquals("", movie.getCountryOfOrigin());
-        verify(ratingRepository).saveAndFlush(movie);
+        assertNull(movie.getCountryOfOrigin());
+        verify(ratingRepository, never()).saveAndFlush(movie);
     }
 
     @Test
-    void handlesWhitespaceCountryValues() {
+    void doesNotSaveWhitespaceCountryValues() {
         ImdbRating movie = new ImdbRating();
         movie.setTitle("Whitespace Country Movie");
         movie.setYear(2024);
@@ -186,7 +180,7 @@ class CountryFillServiceTest {
 
         countryFillService.fillMissingCountries();
 
-        assertEquals("   ", movie.getCountryOfOrigin());
-        verify(ratingRepository).saveAndFlush(movie);
+        assertNull(movie.getCountryOfOrigin());
+        verify(ratingRepository, never()).saveAndFlush(movie);
     }
 }
