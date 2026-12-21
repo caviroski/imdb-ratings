@@ -23,9 +23,6 @@ export default defineConfig({
             }
             return 'vendor'
           }
-          if (id.includes('src/pages')) {
-            return 'pages'
-          }
         }
       }
     }
