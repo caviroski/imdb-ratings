@@ -3,18 +3,13 @@ package com.example.imdb_backend.service;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-
-import java.util.Collections;
 
 @Service
 public class WikidataService {
@@ -25,22 +20,22 @@ public class WikidataService {
     private static final String WIKIDATA_COUNTRY_PROPERTY = 
             "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=%s&props=labels&languages=en&format=json";
 
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
     private final HttpHeaders headers;
 
     public WikidataService() {
-        this(new RestTemplate(), new ObjectMapper());
+        this(RestClient.create(), new ObjectMapper());
     }
 
-    public WikidataService(RestTemplate restTemplate, ObjectMapper objectMapper) {
-        this.restTemplate = restTemplate;
+    public WikidataService(RestClient restClient, ObjectMapper objectMapper) {
+        this.restClient = restClient;
         this.objectMapper = objectMapper;
         headers = new HttpHeaders();
         headers.set("User-Agent", "MovieDatabaseApp/1.0 (https://github.com/caviroski/imdb-ratings)");
         headers.set("Accept", "application/json");
-        headers.setAcceptCharset(Collections.singletonList(StandardCharsets.UTF_8));
+        headers.set(HttpHeaders.ACCEPT_CHARSET, StandardCharsets.UTF_8.name());
     }
 
     public Optional<String> getCountryFromWeb(String title, int year) {
@@ -54,14 +49,7 @@ public class WikidataService {
                 .build()
                 .toUriString();
 
-            ResponseEntity<String> searchResponse = restTemplate.exchange(
-                searchUrl,
-                HttpMethod.GET,
-                new HttpEntity<>(headers),
-                String.class
-            );
-
-            JsonNode searchJson = objectMapper.readTree(searchResponse.getBody());
+            JsonNode searchJson = objectMapper.readTree(getResponseBody(searchUrl));
 
             if (!searchJson.has("search") || searchJson.get("search").isEmpty()) {
                 return Optional.empty();
@@ -74,13 +62,13 @@ public class WikidataService {
             boolean found = false;
             while (nodeIndex < total) {
                 JsonNode descriptionNode = searchJson.get("search").get(nodeIndex).get("description");
-                String description = descriptionNode != null && !descriptionNode.isMissingNode() ? descriptionNode.asText() : null;
+                String description = descriptionNode != null && !descriptionNode.isMissingNode() ? descriptionNode.asString() : null;
                 if (description != null && 
                         (description.toLowerCase().contains(" film by ") ||
                          description.toLowerCase().contains(" film directed by "))
                         && description.contains(String.valueOf(year))
                     ) {
-                    entityId = searchJson.get("search").get(nodeIndex).get("id").asText();
+                    entityId = searchJson.get("search").get(nodeIndex).get("id").asString();
                     found = true;
                     break;
                 }
@@ -94,14 +82,7 @@ public class WikidataService {
 
             String entityUrl = String.format(WIKIDATA_ENTITY_URL, entityId);
 
-            ResponseEntity<String> entityResponse = restTemplate.exchange(
-                    entityUrl,
-                    org.springframework.http.HttpMethod.GET,
-                    new HttpEntity<>(headers),
-                    String.class
-            );
-
-            JsonNode entityJson = objectMapper.readTree(entityResponse.getBody());
+            JsonNode entityJson = objectMapper.readTree(getResponseBody(entityUrl));
 
             // Navigate JSON → claims → P495 (country of origin)
             JsonNode claims = entityJson.at("/entities/" + entityId + "/claims/P495");
@@ -112,20 +93,13 @@ public class WikidataService {
 
             // Get the first country reference (Q-ID)
             String countryId = claims.get(0)
-                    .get("mainsnak").get("datavalue").get("value").get("id").asText();
+                    .get("mainsnak").get("datavalue").get("value").get("id").asString();
 
             // 3. Fetch country label
             String countryUrl = String.format(WIKIDATA_COUNTRY_PROPERTY, countryId);
-            ResponseEntity<String> countryResponse = restTemplate.exchange(
-                    countryUrl,
-                    org.springframework.http.HttpMethod.GET,
-                    new HttpEntity<>(headers),
-                    String.class
-            );
-
-            JsonNode countryJson = objectMapper.readTree(countryResponse.getBody());
+            JsonNode countryJson = objectMapper.readTree(getResponseBody(countryUrl));
             JsonNode countryLabelNode = countryJson.at("/entities/" + countryId + "/labels/en/value");
-            String countryLabel = countryLabelNode.isMissingNode() ? null : countryLabelNode.asText();
+            String countryLabel = countryLabelNode.isMissingNode() ? null : countryLabelNode.asString();
 
             return Optional.ofNullable(countryLabel);
 
@@ -133,5 +107,13 @@ public class WikidataService {
             e.printStackTrace();
             return Optional.empty();
         }
+    }
+
+    private String getResponseBody(String url) {
+        return restClient.get()
+                .uri(url)
+                .headers(requestHeaders -> requestHeaders.addAll(headers))
+                .retrieve()
+                .body(String.class);
     }
 }
