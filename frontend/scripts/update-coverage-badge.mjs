@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
-const summaryPath = new URL('../coverage/coverage-summary.json', import.meta.url)
+const summaryPath = new URL('../coverage/unit/coverage-summary.json', import.meta.url)
 const badgePath = new URL('../../coverage.svg', import.meta.url)
 const summary = JSON.parse(await readFile(summaryPath, 'utf8'))
 const percentage = Math.round(summary.total.lines.pct)

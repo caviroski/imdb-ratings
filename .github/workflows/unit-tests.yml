@@ -45,7 +45,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: frontend-coverage-summary
-          path: frontend/coverage/coverage-summary.json
+          path: frontend/coverage/unit/coverage-summary.json
 
   publish-coverage:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -67,7 +67,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: frontend-coverage-summary
-          path: frontend/coverage
+          path: frontend/coverage/unit
 
       - name: Update coverage badge on main
         run: |

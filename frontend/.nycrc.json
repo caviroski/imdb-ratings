@@ -1,0 +1,9 @@
+{
+  "all": false,
+  "extension": [".js", ".jsx"],
+  "include": ["src/**/*.js", "src/**/*.jsx"],
+  "exclude": ["src/**/*.test.js", "src/**/*.test.jsx", "src/tests/**"],
+  "reporter": ["html", "lcov", "json-summary"],
+  "report-dir": "coverage/cypress",
+  "temp-dir": ".nyc_output"
+}

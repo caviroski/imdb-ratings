@@ -2,6 +2,7 @@
 
 <a href="https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml" target="_blank" rel="noopener noreferrer"><img src="https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml/badge.svg" alt="Unit Tests"></a>
 [![Frontend test coverage](coverage.svg)](https://github.com/caviroski/imdb-ratings/actions/workflows/unit-tests.yml)
+[![Cypress code coverage](cypress-coverage.svg)](https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml)
 <a href="https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml" target="_blank" rel="noopener noreferrer"><img src="https://github.com/caviroski/imdb-ratings/actions/workflows/e2e.yml/badge.svg" alt="E2E Tests"></a>
 <a href="https://github.com/openjdk/jdk" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Java-25-007396?logo=openjdk&logoColor=white" alt="Made with Java"></a>
 <a href="https://github.com/facebook/react" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=black" alt="Made with React"></a>
@@ -108,6 +109,19 @@ cd frontend
 npm test
 npm run cy:run
 ```
+
+To collect frontend code coverage from Cypress E2E tests, start the instrumented Vite server and run Cypress in a second terminal:
+
+```powershell
+# Terminal 1
+cd frontend
+npm run dev:coverage
+# Terminal 2
+cd frontend
+npm run cy:coverage
+```
+
+The Cypress coverage report is written to `frontend/coverage/cypress/`.
 
 ### Backend
 

@@ -1,8 +1,19 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import istanbul from 'vite-plugin-istanbul'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    istanbul({
+      include: ['src/**/*'],
+      exclude: ['node_modules/**', 'src/**/*.test.{js,jsx}', 'src/tests/**'],
+      extension: ['.js', '.jsx'],
+      requireEnv: true,
+      cypress: true,
+      checkProd: true
+    })
+  ],
   root: '.',
   server: {
     port: 3000,
@@ -33,6 +44,7 @@ export default defineConfig({
     isolate: false,
     setupFiles: './jest.setup.js',
     coverage: {
+      reportsDirectory: './coverage/unit',
       reporter: ['text', 'json-summary'],
       include: ['src/**/*.{js,jsx}'],
       exclude: ['src/**/*.test.{js,jsx}', 'src/tests/**']
