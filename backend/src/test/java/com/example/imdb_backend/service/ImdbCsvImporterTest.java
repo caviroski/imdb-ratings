@@ -261,7 +261,6 @@ class ImdbCsvImporterTest {
                 "03.07.2025.csv",
                 "text/csv",
                 csv.getBytes(StandardCharsets.UTF_8));
-        when(imdbRatingRepository.findByImdbConst("tt4444444")).thenReturn(null);
 
         String result = importer.importCsv(file);
 
