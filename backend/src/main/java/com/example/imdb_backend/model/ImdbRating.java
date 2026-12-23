@@ -19,7 +19,7 @@ public class ImdbRating {
     @ElementCollection
     @CollectionTable(name = "imdb_contains", joinColumns = @JoinColumn(name = "imdb_const"))
     @Column(name = "file_date")
-    private List<String> contains = new ArrayList<>();
+    private List<String> contains = new UniqueArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "imdb_num_votes", joinColumns = @JoinColumn(name = "imdb_const"))
@@ -79,8 +79,10 @@ public class ImdbRating {
         return contains;
     }
 
-    public void setContains(List<String> contains) {
-        this.contains = contains;
+    public void setContains(Collection<String> contains) {
+        this.contains = contains == null
+                ? new UniqueArrayList<>()
+                : new UniqueArrayList<>(contains);
     }
 
     public String getImdbConst() {
@@ -144,7 +146,9 @@ public class ImdbRating {
     }
 
     public void setImdbRatings(Map<String, Double> imdbRatings) {
-        this.imdbRatings = imdbRatings;
+        this.imdbRatings = imdbRatings == null
+                ? new HashMap<>()
+                : new HashMap<>(imdbRatings);
     }
 
 
@@ -177,7 +181,9 @@ public class ImdbRating {
     }
 
     public void setNumVotes(Map<String, Integer> numVotes) {
-        this.numVotes = numVotes;
+        this.numVotes = numVotes == null
+                ? new HashMap<>()
+                : new HashMap<>(numVotes);
     }
 
 
@@ -203,5 +209,36 @@ public class ImdbRating {
 
     public void setCountryOfOrigin(String countryOfOrigin) {
         this.countryOfOrigin = countryOfOrigin;
+    }
+
+    private static class UniqueArrayList<E> extends ArrayList<E> {
+        private UniqueArrayList() {
+        }
+
+        private UniqueArrayList(Collection<? extends E> values) {
+            super(values);
+            for (int i = size() - 1; i >= 0; i--) {
+                if (indexOf(get(i)) != i) {
+                    remove(i);
+                }
+            }
+        }
+
+        @Override
+        public boolean add(E value) {
+            if (contains(value)) {
+                return false;
+            }
+            return super.add(value);
+        }
+
+        @Override
+        public boolean addAll(Collection<? extends E> values) {
+            boolean modified = false;
+            for (E value : values) {
+                modified |= add(value);
+            }
+            return modified;
+        }
     }
 }

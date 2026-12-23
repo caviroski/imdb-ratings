@@ -57,6 +57,9 @@ public class ImdbRatingRepositoryTest {
         rating.setTitle("Find by ID title");
         rating.setCountryOfOrigin("Germany");
         rating.setYourRating(8);
+        rating.getContains().add("07.12.2026");
+        rating.getNumVotes().put("07.12.2026", 1200);
+        rating.getImdbRatings().put("07.12.2026", 8.4);
 
         ImdbRating saved = repository.saveAndFlush(rating);
 
@@ -64,6 +67,9 @@ public class ImdbRatingRepositoryTest {
 
         assertEquals("Find by ID title", found.getTitle());
         assertEquals("Germany", found.getCountryOfOrigin());
+        assertTrue(found.getContains().contains("07.12.2026"));
+        assertEquals(Integer.valueOf(1200), found.getNumVotes().get("07.12.2026"));
+        assertEquals(Double.valueOf(8.4), found.getImdbRatings().get("07.12.2026"));
     }
 
     @Test
