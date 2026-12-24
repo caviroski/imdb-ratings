@@ -30,6 +30,21 @@ describe("Statistics", () => {
     cy.get('[data-testid="genre-stats-grid"]').contains("Drama").should("be.visible");
   });
 
+  it("requests unfiltered statistics when an empty date is selected", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", ["", "14.05.2025"]);
+    cy.intercept("GET", "**/api/imdb-ratings/title-type-count", []).as("unfilteredTitleTypes");
+    cy.intercept("GET", "**/api/imdb-ratings/genre-stats", []).as("unfilteredGenres");
+
+    cy.visit("/rating-statistics");
+    cy.get('[aria-labelledby="select-label"][role="combobox"]').click();
+    cy.contains('[role="option"]', "14.05.2025").click();
+    cy.get('[aria-labelledby="select-label"][role="combobox"]').click();
+    cy.get('[role="option"]').first().click();
+
+    cy.wait("@unfilteredTitleTypes").its("request.url").should("not.include", "fromDate=");
+    cy.wait("@unfilteredGenres").its("request.url").should("not.include", "cutoffDate=");
+  });
+
   it("shows an error if yearly average data fails", () => {
     cy.intercept("GET", "**/api/imdb-ratings/yearly-average*", {
       statusCode: 500,

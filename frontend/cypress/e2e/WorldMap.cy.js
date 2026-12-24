@@ -21,6 +21,17 @@ describe("World Map", () => {
     cy.get('[data-testid="world-map"] svg').should("exist");
   });
 
+  it("keeps countries without a known mapping on the map", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/country-counts", [
+      { country: "Unmapped Test Country", count: 2 },
+    ]).as("unmappedCountry");
+
+    cy.visit("/world-map");
+
+    cy.wait("@unmappedCountry").its("response.statusCode").should("eq", 200);
+    cy.get('[data-testid="world-map"] svg').should("exist");
+  });
+
   it("renders a usable empty map when no country data is returned", () => {
     cy.intercept("GET", "**/api/imdb-ratings/country-counts", []);
 

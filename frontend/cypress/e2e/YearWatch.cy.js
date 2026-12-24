@@ -25,6 +25,34 @@ describe("Year Watch", () => {
     cy.contains("How many enteries are watched").should("be.visible");
   });
 
+  it("opens the IMDb results for a clicked year", () => {
+    cy.visit("/year");
+    cy.wait("@yearCount");
+    cy.window().then((window) => {
+      cy.stub(window, "open").as("openWindow");
+    });
+
+    cy.get(".MuiBarChart-element").first().click({ force: true });
+
+    cy.get("@openWindow").should(
+      "have.been.calledOnceWith",
+      "https://www.imdb.com/search/title/?release_date=2020-01-01,2020-12-31&my_ratings=restrict&count=250",
+      "_blank"
+    );
+  });
+
+  it("shows a message when the selected date is cleared", () => {
+    cy.intercept("GET", "**/api/imdb-ratings/file-names", ["", ...dates]);
+
+    cy.visit("/year");
+    cy.get('[role="combobox"]').click();
+    cy.contains('[role="option"]', dates[0]).click();
+    cy.get('[role="combobox"]').click();
+    cy.get('[role="option"]').first().click();
+
+    cy.contains("Please select a date").should("be.visible");
+  });
+
   it("handles an empty year dataset", () => {
     cy.intercept("GET", "**/api/imdb-ratings/year-count*", {
       totalItems: 0,

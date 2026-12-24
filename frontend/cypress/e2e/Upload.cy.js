@@ -95,6 +95,19 @@ describe("Upload File", () => {
     cy.contains("Missing countries filled successfully.");
   });
 
+  it("shows success when filling countries returns an empty response", () => {
+    cy.intercept("POST", "http://localhost:8080/api/imdb-ratings/fill-missing-countries", {
+      statusCode: 200,
+      body: "",
+    }).as("fillMissingCountriesEmpty");
+
+    cy.visit("/");
+    cy.get("button").contains("Fill Missing Countries").click();
+
+    cy.wait("@fillMissingCountriesEmpty").its("response.statusCode").should("eq", 200);
+    cy.contains("Missing countries filled successfully.");
+  });
+
   it("shows error message on failed fill missing countries", () => {
     cy.intercept("POST", "http://localhost:8080/api/imdb-ratings/fill-missing-countries", {
       statusCode: 500,
