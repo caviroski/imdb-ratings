@@ -1,0 +1,1 @@
+var e=`http://localhost:8080/api/imdb-ratings`;export{e as t};

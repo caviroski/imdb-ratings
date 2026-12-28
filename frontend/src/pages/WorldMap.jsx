@@ -66,15 +66,52 @@ export default function WorldMap() {
   const [data, setData] = useState([]);
 
   useEffect(() => {
+    let isMounted = true;
+
     fetchCountryCounts()
       .then((arr) => {
-        const formatted = arr.map((item) => ({
-          id: countryMapping[item.country] || item.country,
-          value: item.count
-        }));
-        setData(formatted);
-      }).catch(console.error);
+        if (!isMounted) {
+          return;
+        }
+
+        if (!Array.isArray(arr)) {
+          setData([]);
+          return;
+        }
+
+        const totalsByCountry = new Map();
+
+        arr.forEach((item) => {
+          if (!item || typeof item.country !== 'string' || !item.country.trim()) {
+            return;
+          }
+
+          const value = Number(item.count);
+          if (!Number.isFinite(value) || value < 0) {
+            return;
+          }
+
+          const id = countryMapping[item.country] || item.country;
+          totalsByCountry.set(id, (totalsByCountry.get(id) || 0) + value);
+        });
+
+        setData(
+          Array.from(totalsByCountry, ([id, value]) => ({ id, value }))
+        );
+      })
+      .catch((error) => {
+        if (isMounted) {
+          console.error(error);
+          setData([]);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
+
+  const maxValue = data.reduce((maximum, item) => Math.max(maximum, item.value), 0);
 
   return (
     <div style={{ height: '600px', width: '100%' }} data-testid="world-map">
@@ -82,7 +119,7 @@ export default function WorldMap() {
         data={data}
         features={worldFeatures.features}
         margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
-        domain={[0, 30]}
+        domain={[0, Math.max(maxValue, 1)]}
         unknownColor="#fff"
         label="properties.name"
         projectionScale={150}

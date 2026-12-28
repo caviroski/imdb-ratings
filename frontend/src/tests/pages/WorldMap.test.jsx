@@ -187,14 +187,15 @@ describe('WorldMap', () => {
     const map = screen.getByTestId('choropleth-mock');
     expect(map).toBeInTheDocument();
     const dataProp = JSON.parse(map.textContent);
-    expect(dataProp.length).toBe(allCountriesData.length);
+    const uniqueCountryCodes = new Set(
+      allCountriesData.map(({ country }) => countryMapping[country])
+    );
+    expect(dataProp.length).toBe(uniqueCountryCodes.size);
     allCountriesData.forEach(({ country, count }) => {
       const countryCode = countryMapping[country];
-      expect(dataProp).toEqual(
-        expect.arrayContaining([
-          { id: countryCode, value: count }
-        ])
-      );
+      const aggregate = dataProp.find(({ id }) => id === countryCode);
+      expect(aggregate).toBeDefined();
+      expect(aggregate.value).toBeGreaterThanOrEqual(count);
     });
   });
 
@@ -222,6 +223,41 @@ describe('WorldMap', () => {
         { id: 'SRB', value: 7 }
       ])
     );
+  });
+
+  test('aggregates countries mapped to the same code', async () => {
+    fetchCountryCounts.mockResolvedValue([
+      { country: 'West Germany', count: 10 },
+      { country: 'Germany', count: 7 }
+    ]);
+
+    render(<WorldMap />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('choropleth-mock')).toHaveTextContent('DEU');
+    });
+
+    const dataProp = JSON.parse(screen.getByTestId('choropleth-mock').textContent);
+    expect(dataProp).toContainEqual({ id: 'DEU', value: 17 });
+  });
+
+  test('ignores malformed country entries', async () => {
+    fetchCountryCounts.mockResolvedValue([
+      null,
+      {},
+      { country: '', count: 10 },
+      { country: 'India', count: 'not-a-number' },
+      { country: 'India', count: 5 }
+    ]);
+
+    render(<WorldMap />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('choropleth-mock')).toHaveTextContent('IND');
+    });
+
+    const dataProp = JSON.parse(screen.getByTestId('choropleth-mock').textContent);
+    expect(dataProp).toEqual([{ id: 'IND', value: 5 }]);
   });
 
   test('renders map with mixed known and unknown countries data', async () => {

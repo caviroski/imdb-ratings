@@ -315,17 +315,31 @@ public class ImdbRatingsController {
 
     @GetMapping("/country-counts")
     public ResponseEntity<?> getCountryCounts() {
-        List<Object[]> results = imdbRatingRepository.findMovieCountsByCountry();
+        try {
+            List<Object[]> results = imdbRatingRepository.findMovieCountsByCountry();
+            if (results == null) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                        .body("Error retrieving country counts: Repository returned null");
+            }
 
-        List<Map<String, Object>> mapped = results.stream()
-            .map(row -> {
-                Map<String, Object> m = new HashMap<>();
-                m.put("country", (String) row[0]);
-                m.put("count", ((Number) row[1]).intValue());
-                return m;
-            }).toList();
+            List<Map<String, Object>> mapped = results.stream()
+                .filter(row -> row != null && row.length >= 2)
+                .filter(row -> row[0] instanceof String && row[1] instanceof Number)
+                .filter(row -> !((String) row[0]).trim().isEmpty())
+                .map(row -> {
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("country", ((String) row[0]).trim());
+                    m.put("count", ((Number) row[1]).intValue());
+                    return m;
+                })
+                .filter(item -> (Integer) item.get("count") >= 0)
+                .toList();
 
-        return ResponseEntity.ok(mapped);
+            return ResponseEntity.ok(mapped);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error retrieving country counts: " + e.getMessage());
+        }
     }
 
     @DeleteMapping("/delete-by-file/{fileName}")
