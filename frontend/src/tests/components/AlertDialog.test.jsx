@@ -30,7 +30,7 @@ describe('AlertDialog', () => {
     expect(screen.getByText(title)).toBeInTheDocument();
     expect(screen.getByText(message)).toBeInTheDocument();
     expect(screen.getByText(/cancel/i)).toBeInTheDocument();
-    expect(screen.getByText(/agree/i)).toBeInTheDocument();
+    expect(screen.getByText(/confirm/i)).toBeInTheDocument();
   });
 
   test('calls onClose when Cancel button is clicked', async () => {
@@ -55,7 +55,7 @@ describe('AlertDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  test('calls onConfirm when Agree button is clicked', async () => {
+  test('calls onConfirm when Confirm button is clicked', async () => {
     await act(async () => {
       render(
         <AlertDialog
@@ -68,7 +68,7 @@ describe('AlertDialog', () => {
       );
     });
 
-    const confirmButton = screen.getByText(/agree/i);
+    const confirmButton = screen.getByText(/confirm/i);
     
     await act(async () => {
       fireEvent.click(confirmButton);

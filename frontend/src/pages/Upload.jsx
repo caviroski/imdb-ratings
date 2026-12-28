@@ -144,6 +144,8 @@ export default function Upload() {
         onConfirm={() => {handleAlertDialogConfirm()}}
         title="Confirm Deletion"
         message={`Are you sure you want to delete all the entries from ${fileName}?`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
       />
 
       <SnackbarMessage
